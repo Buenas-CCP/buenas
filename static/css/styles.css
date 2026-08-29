@@ -1,0 +1,15 @@
+body {
+    background-color: red;
+    color: yellow;
+
+    padding-inline: 10rem;
+}
+
+header {
+    background-color: pink;
+}
+
+footer {
+    background-color: purple;
+}
+
