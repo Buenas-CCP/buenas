@@ -60,3 +60,8 @@ CURSOS = [
 ]
 
 # Create your views here.
+def cursos_view(request):
+    return render(
+        request=request,
+        template_name='cursos/cursos_list.html'
+    )

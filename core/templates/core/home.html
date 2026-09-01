@@ -1,13 +1,62 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <h1>Olá, seja bien-venido! 👋</h1>
+    <section class="container hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Bienvenido</span>
+            <h1>Aprenda com foco, disciplina e motivação.</h1>
+            <p>Explore experiências educativas modernas para crescer pessoal e profissionalmente com clareza, segurança e energia.</p>
 
-    <div class="dashboard">
-        <h2>Olá, usuário</h2>
-        <div class="card">
-            <h3>Six</h3>
-            <span>Seven</span>
+            <div class="hero-actions">
+                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-primary">Ver cursos</a>
+                <a href="#" class="btn btn-secondary">Saiba mais</a>
+            </div>
         </div>
-    </div>
+
+        <aside class="hero-card">
+            <h2>Olá, usuário</h2>
+
+            <div class="stat-list">
+                <div class="stat-item">
+                    <span>Matrículas</span>
+                    <strong>08</strong>
+                </div>
+                <div class="stat-item">
+                    <span>Progresso</span>
+                    <strong>72%</strong>
+                </div>
+                <div class="stat-item">
+                    <span>Próximo módulo</span>
+                    <strong>Python</strong>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <section class="container dashboard">
+        <div class="section-heading">
+            <p class="eyebrow">Acompanhamento</p>
+            <h2>Seu progresso</h2>
+        </div>
+
+        <div class="dashboard-grid">
+            <article class="card">
+                <span class="card-label">Aulas</span>
+                <strong>128</strong>
+                <p>total de atividades concluídas.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-label">Certificações</span>
+                <strong>04</strong>
+                <p>cursos concluídos com sucesso.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-label">Meta</span>
+                <strong>90%</strong>
+                <p>nível de desempenho atual.</p>
+            </article>
+        </div>
+    </section>
 {% endblock content %}
