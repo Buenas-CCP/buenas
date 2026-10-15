@@ -22,3 +22,8 @@ A plataforma também contará com recursos de Inteligência Artificial, incluind
 
 - Gustavo Sousa Araújo
 - Jean Lucas Bezerra de Oliveira
+<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-56-53" src="https://github.com/user-attachments/assets/ea776ff7-d0ac-489d-99c5-a5a1f0dfb282" />
+<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-37" src="https://github.com/user-attachments/assets/208f6837-5572-4e0d-ba14-87e3caa46c9a" />
+<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-56" src="https://github.com/user-attachments/assets/e3e537c6-03d3-4e9e-b8c7-03336be9d3a1" />
+
+
