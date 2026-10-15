@@ -93,6 +93,13 @@ img {
     backdrop-filter: blur(12px);
 }
 
+.main-nav .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 62px;
+}
+
 .nav-list {
     list-style: none;
     padding: 0;
@@ -115,6 +122,30 @@ img {
 .nav-list a:hover {
     background: var(--panel-soft);
     color: var(--primary);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-links .btn {
+    min-height: 40px;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem;
+}
+
+.nav-links .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
+    color: #fff;
+    box-shadow: 0 8px 16px rgba(29, 78, 216, 0.2);
+}
+
+.nav-links .btn-secondary {
+    background: var(--panel);
+    color: var(--secondary);
+    border: 1px solid var(--line);
 }
 
 main {
