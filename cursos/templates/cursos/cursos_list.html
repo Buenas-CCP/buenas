@@ -23,8 +23,10 @@
                         <li>{{ curso.turno }}</li>
                         <li>Material digital</li>
                     </ul>
-                </article>
 
+                    <a href="{% url 'cursos:curso_detail' curso.id %}" class="btn btn-primary">Ver Detalhes</a>
+                </article>
+            
                 {% empty %}
                     <p>Nenhum curso disponível.</p>
             {% endfor %}
