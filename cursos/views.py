@@ -73,3 +73,16 @@ def cursos_view(request):
         template_name='cursos/cursos_list.html',
         context={'cursos': CURSOS}
     )
+
+def curso_detail_view(request, curso_id):
+    curso = None
+
+    for c in CURSOS:
+        if c["id"] == curso_id:
+            curso = c
+
+    return render(
+        request=request,
+        template_name='cursos/detalhe_curso.html',
+        context={'curso': curso}
+    )

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <section class="container page-shell">
+        <div class="section-heading">
+            <p class="eyebrow">Oferta</p>
+            <h1>Detalhes do curso</h1>
+        </div>
+
+        {% if curso %}
+            <article class="course-details">
+            {% if curso.online %}
+                <span class="badge">Online</span>
+            {% else %}
+                <span class="badge">Presencial</span>
+            {% endif %}
+            
+            <h2>{{ curso.nome }}</h2>
+            
+            <div class="course-description">
+                <p>{{ curso.descricao }}</p>
+            </div>
+
+            <ul>
+                <li>{{ curso.ch }} de conteúdo</li>
+                <li>{{ curso.turno }}</li>
+                <li>Material digital</li>
+            </ul>
+
+            <div class="course-actions">
+                <a href="#" class="btn btn-primary">Matricular-se</a>
+            </div>
+        </article>
+
+        {% else %}
+            <p>Curso não encontrado</p>
+        {% endif %}
+    </section>
+{% endblock content %}
+    
