@@ -8,38 +8,26 @@
         </div>
 
         <div class="courses-grid">
-            <article class="course-card">
-                <span class="badge">Online</span>
-                <h3>ENEM</h3>
-                <p>Preparação completa para as principais áreas do exame.</p>
-                <ul>
-                    <li>80h de conteúdo</li>
-                    <li>Matutino</li>
-                    <li>Material digital</li>
-                </ul>
-            </article>
+            
+            {% for curso in cursos %}
+                <article class="course-card">
+                    {% if curso.online %}
+                        <span class="badge">Online</span>
+                    {% else %}
+                        <span class="badge">Presencial</span>
+                    {% endif %}
+                    <h3>{{ curso.nome }}</h3>
+                    <p>{{ curso.descricao }}</p>
+                    <ul>
+                        <li>{{ curso.carga_horaria }}h de conteúdo</li>
+                        <li>{{ curso.turno }}</li>
+                        <li>Material digital</li>
+                    </ul>
+                </article>
 
-            <article class="course-card">
-                <span class="badge">Online</span>
-                <h3>Python</h3>
-                <p>Introdução prática à lógica, algoritmos e automações.</p>
-                <ul>
-                    <li>60h de conteúdo</li>
-                    <li>Vespertino</li>
-                    <li>Projetos reais</li>
-                </ul>
-            </article>
-
-            <article class="course-card">
-                <span class="badge">Presencial</span>
-                <h3>Inglês</h3>
-                <p>Foco em comunicação, fluência e confiança para o dia a dia.</p>
-                <ul>
-                    <li>50h de treino</li>
-                    <li>Noturno</li>
-                    <li>Aulas em grupo</li>
-                </ul>
-            </article>
+                {% empty %}
+                    <p>Nenhum curso disponível.</p>
+            {% endfor %}
         </div>
     </section>
 {% endblock content %}
