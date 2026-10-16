@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="container painel-header">
+        <p class="eyebrow">Painel</p>
+        <h1>Olá, {{ usuario.nome }}</h1>
+        <p>Veja onde você parou e continue de onde saiu.</p>
+    </section>
+
+    <section class="container dashboard">
+        <div class="section-heading">
+            <h2>Resumo</h2>
+        </div>
+
+        <div class="dashboard-grid">
+            {% for item in resumo %}
+                <article class="card">
+                    <span class="card-label">{{ item.rotulo }}</span>
+                    <strong>{{ item.valor }}</strong>
+                    <p>{{ item.descricao }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="container dashboard">
+        <div class="section-heading">
+            <h2>Meus cursos</h2>
+        </div>
+
+        <div class="dashboard-grid">
+            {% for curso in cursos %}
+                <article class="card curso-card">
+                    <h3>{{ curso.titulo }}</h3>
+                    <p>Professor: {{ curso.professor }}</p>
+
+                    <label class="curso-progresso" for="progresso-{{ forloop.counter }}">
+                        {{ curso.aulas_concluidas }} de {{ curso.aulas_total }} aulas
+                        ({{ curso.progresso }}%)
+                    </label>
+                    <progress id="progresso-{{ forloop.counter }}"
+                              value="{{ curso.progresso }}" max="100">
+                        {{ curso.progresso }}%
+                    </progress>
+                </article>
+            {% endfor %}
+        </div>
+
+        <p class="painel-link">
+            <a href="{% url 'cursos:cursos_list' %}">Ver todos os cursos</a>
+        </p>
+    </section>
+{% endblock content %}

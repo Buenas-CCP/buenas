@@ -383,6 +383,31 @@ main {
     flex-wrap: wrap;
 }
 
+/* Painel do usuário */
+.painel-header {
+    padding-block: 2rem 0;
+}
+
+.curso-card h3 {
+    margin: 0 0 0.25rem;
+}
+
+.curso-progresso {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.curso-card progress {
+    width: 100%;
+    height: 0.6rem;
+    margin-top: 0.4rem;
+}
+
+.painel-link {
+    margin-top: 1.5rem;
+}
+
 @media (max-width: 768px) {
     .header-inner,
     .footer-content {
