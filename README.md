@@ -18,6 +18,27 @@ A plataforma também contará com recursos de Inteligência Artificial, incluind
 - Docker
 - Inteligência Artificial / RAG
 
+## Banco de dados (PostgreSQL com Docker)
+
+Pré-requisito: Docker Desktop instalado e aberto.
+
+1. Copie o arquivo de variáveis e ajuste a senha:
+```bash
+   cp .env.example .env
+```
+2. Suba o banco:
+```bash
+   docker compose up -d
+```
+3. Aplique as migrations e crie um superusuário:
+```bash
+   python manage.py migrate
+   python manage.py createsuperuser
+```
+
+Para parar o banco: `docker compose stop` (os dados são mantidos).
+Para apagar o banco e os dados: `docker compose down -v`.
+
 ## Equipe
 
 - Gustavo Sousa Araújo
