@@ -1,29 +1,33 @@
 {% extends 'contas/form_base.html' %}
- 
 {% block form_eyebrow %}Cadastro{% endblock form_eyebrow %}
 {% block form_title %}Crie sua conta{% endblock form_title %}
 {% block form_description %}Preencha os dados abaixo para começar.{% endblock form_description %}
-{% block form_action %}{% url 'core:cadastro' %}{% endblock form_action %}
- 
+{% block form_action %}
+    {% url 'autenticacao:cadastro' %}
+{% endblock form_action %}
 {% block form_fields %}
     <div class="form-field">
         <label for="id_nome">Nome</label>
-        <input type="text" id="id_nome" name="nome"
-               autocomplete="name" autofocus required>
+        <input type="text"
+               id="id_nome"
+               name="nome"
+               autocomplete="name"
+               autofocus
+               required>
     </div>
- 
     <div class="form-field">
         <label for="id_email">E-mail</label>
-        <input type="email" id="id_email" name="email"
-               autocomplete="email" required>
+        <input type="email" id="id_email" name="email" autocomplete="email" required>
     </div>
- 
     <div class="form-field">
         <label for="id_senha">Senha</label>
-        <input type="password" id="id_senha" name="senha"
-               autocomplete="new-password" minlength="8" required>
+        <input type="password"
+               id="id_senha"
+               name="senha"
+               autocomplete="new-password"
+               minlength="8"
+               required>
     </div>
- 
     <fieldset class="form-field">
         <legend>Eu sou</legend>
         <label for="id_tipo_aluno">
@@ -36,10 +40,7 @@
         </label>
     </fieldset>
 {% endblock form_fields %}
- 
 {% block form_submit %}Criar conta{% endblock form_submit %}
- 
 {% block form_footer %}
-    Já tem conta? <a href="{% url 'core:login' %}">Entrar</a>
+    Já tem conta? <a href="{% url 'autenticacao:login' %}">Entrar</a>
 {% endblock form_footer %}
- 
