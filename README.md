@@ -60,6 +60,26 @@ Aluna
 Senha inicial das contas criadas pelo seed: BuenasDemo2026!
 
 Essas contas são destinadas exclusivamente ao desenvolvimento e à demonstração. Não utilize a senha de teste em ambientes de produção.
+## Banco de dados (PostgreSQL com Docker)
+
+Pré-requisito: Docker Desktop instalado e aberto.
+
+1. Copie o arquivo de variáveis e ajuste a senha:
+```bash
+   cp .env.example .env
+```
+2. Suba o banco:
+```bash
+   docker compose up -d
+```
+3. Aplique as migrations e crie um superusuário:
+```bash
+   python manage.py migrate
+   python manage.py createsuperuser
+```
+
+Para parar o banco: `docker compose stop` (os dados são mantidos).
+Para apagar o banco e os dados: `docker compose down -v`.
 
 ## Equipe
 
