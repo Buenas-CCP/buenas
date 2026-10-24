@@ -1,26 +1,30 @@
 {% extends 'contas/form_base.html' %}
- 
 {% block form_eyebrow %}Acesso{% endblock form_eyebrow %}
 {% block form_title %}Entrar na sua conta{% endblock form_title %}
 {% block form_description %}Informe seus dados para continuar seus estudos.{% endblock form_description %}
-{% block form_action %}{% url 'core:login' %}{% endblock form_action %}
- 
+{% block form_action %}
+    {% url 'autenticacao:login' %}
+{% endblock form_action %}
 {% block form_fields %}
     <div class="form-field">
         <label for="id_identificador">E-mail ou usuário</label>
-        <input type="text" id="id_identificador" name="identificador"
-               autocomplete="username" autofocus required>
+        <input type="text"
+               id="id_identificador"
+               name="identificador"
+               autocomplete="username"
+               autofocus
+               required>
     </div>
- 
     <div class="form-field">
         <label for="id_senha">Senha</label>
-        <input type="password" id="id_senha" name="senha"
-               autocomplete="current-password" required>
+        <input type="password"
+               id="id_senha"
+               name="senha"
+               autocomplete="current-password"
+               required>
     </div>
 {% endblock form_fields %}
- 
 {% block form_submit %}Entrar{% endblock form_submit %}
- 
 {% block form_footer %}
-    Ainda não tem conta? <a href="{% url 'core:cadastro' %}">Cadastre-se</a>
+    Ainda não tem conta? <a href="{% url 'autenticacao:cadastro' %}">Cadastre-se</a>
 {% endblock form_footer %}
