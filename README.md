@@ -18,6 +18,48 @@ A plataforma também contará com recursos de Inteligência Artificial, incluind
 - Docker
 - Inteligência Artificial / RAG
 
+Popular o banco com dados de demonstração
+
+Para facilitar o desenvolvimento e a apresentação do Buenas Connection, o projeto possui um comando que cria usuários de demonstração, cursos, aulas, materiais e matrículas.
+
+Executar
+
+Com o ambiente virtual ativado e as dependências instaladas, execute na raiz do projeto:
+
+python manage.py migrate
+python manage.py seed
+
+O comando pode ser executado novamente sem duplicar os registros de demonstração.
+
+Contas de teste
+
+Usuário
+
+Papel
+
+professora.ana
+
+Professora
+
+professor.carlos
+
+Professor
+
+aluna.maria
+
+Aluna
+
+aluno.joao
+
+Aluno
+
+aluna.julia
+
+Aluna
+
+Senha inicial das contas criadas pelo seed: BuenasDemo2026!
+
+Essas contas são destinadas exclusivamente ao desenvolvimento e à demonstração. Não utilize a senha de teste em ambientes de produção.
 ## Banco de dados (PostgreSQL com Docker)
 
 Pré-requisito: Docker Desktop instalado e aberto.
