@@ -18,6 +18,22 @@ A plataforma também contará com recursos de Inteligência Artificial, incluind
 - Docker
 - Inteligência Artificial / RAG
 
+## Configuração do ambiente
+
+As configurações sensíveis e de execução são lidas do arquivo `.env`. Crie o arquivo a partir do exemplo e substitua os valores de demonstração:
+
+```bash
+cp .env.example .env
+```
+
+Defina uma chave secreta própria em `SECRET_KEY`. Em ambientes de produção, use `DEBUG=False` e informe os domínios permitidos em `ALLOWED_HOSTS`, separados por vírgulas:
+
+```env
+SECRET_KEY=sua-chave-secreta
+DEBUG=False
+ALLOWED_HOSTS=exemplo.com,www.exemplo.com
+```
+
 Popular o banco com dados de demonstração
 
 Para facilitar o desenvolvimento e a apresentação do Buenas Connection, o projeto possui um comando que cria usuários de demonstração, cursos, aulas, materiais e matrículas.
