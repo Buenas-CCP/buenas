@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
@@ -12,51 +13,31 @@
                 <a href="#" class="btn btn-secondary">Saiba mais</a>
             </div>
         </div>
-
-        <aside class="hero-card">
-            <h2>Olá, usuário</h2>
-
-            <div class="stat-list">
-                <div class="stat-item">
-                    <span>Matrículas</span>
-                    <strong>08</strong>
-                </div>
-                <div class="stat-item">
-                    <span>Progresso</span>
-                    <strong>72%</strong>
-                </div>
-                <div class="stat-item">
-                    <span>Próximo módulo</span>
-                    <strong>Python</strong>
-                </div>
-            </div>
-        </aside>
     </section>
 
     <section class="container dashboard">
         <div class="section-heading">
-            <p class="eyebrow">Acompanhamento</p>
-            <h2>Seu progresso</h2>
+            <p class="eyebrow">Explore</p>
+            <h2>Cursos em destaque</h2>
         </div>
 
         <div class="dashboard-grid">
-            <article class="card">
-                <span class="card-label">Aulas</span>
-                <strong>128</strong>
-                <p>total de atividades concluídas.</p>
-            </article>
+            {% for curso in cursos %}
+                <article class="card">
+                    <span class="card-label">Curso</span>
+                    <h3>{{ curso.nome }}</h3>
+                    <p>{{ curso.descricao|truncatewords:20 }}</p>
 
-            <article class="card">
-                <span class="card-label">Certificações</span>
-                <strong>04</strong>
-                <p>cursos concluídos com sucesso.</p>
-            </article>
+                    <p>{{ curso.carga_horaria }} horas</p>
+                    <p>{{ curso.turno }}</p>
 
-            <article class="card">
-                <span class="card-label">Meta</span>
-                <strong>90%</strong>
-                <p>nível de desempenho atual.</p>
-            </article>
+                    <a href="{% url 'cursos:cursos_list' %}" class="btn btn-secondary">
+                        Conhecer curso
+                    </a>
+                </article>
+            {% empty %}
+                <p>Nenhum curso disponível no momento. Volte em breve!</p>
+            {% endfor %}
         </div>
     </section>
 {% endblock content %}
