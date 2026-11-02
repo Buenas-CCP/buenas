@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% comment %}
+Base para telas de formulário de autenticação (login, cadastro, etc.).
+ 
+Blocks disponíveis:
+  - form_eyebrow      : texto curto acima do título
+  - form_title        : título (h1)
+  - form_description  : texto de apoio
+  - form_action       : URL do atributo action (padrão: a própria página)
+  - form_fields       : campos do formulário
+  - form_submit       : rótulo do botão principal
+  - form_footer       : link alternativo (ex.: "Já tem conta?")
+{% endcomment %}
+ 
+{% block content %}
+    <section class="container auth">
+        <div class="card auth-card">
+            <div class="section-heading">
+                <p class="eyebrow">{% block form_eyebrow %}{% endblock form_eyebrow %}</p>
+                <h1>{% block form_title %}{% endblock form_title %}</h1>
+                <p>{% block form_description %}{% endblock form_description %}</p>
+            </div>
+ 
+            <form method="post" action="{% block form_action %}{% endblock form_action %}" class="auth-form" novalidate>
+                {% csrf_token %}
+ 
+                {% block form_fields %}
+                {% endblock form_fields %}
+ 
+                <button type="submit" class="btn btn-primary">
+                    {% block form_submit %}Enviar{% endblock form_submit %}
+                </button>
+            </form>
+ 
+            <p class="auth-footer">
+                {% block form_footer %}{% endblock form_footer %}
+            </p>
+        </div>
+    </section>
+{% endblock content %}
+ 
