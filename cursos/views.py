@@ -12,9 +12,10 @@ def cursos_view(request):
     )
 
 def curso_detail_view(request, curso_id):
-    curso = None
-
-    curso = get_object_or_404(Curso, id=curso_id)
+    curso = get_object_or_404(
+        Curso.objects.prefetch_related("modulos__aulas"),
+        id=curso_id,
+    )
 
     return render(
         request=request,
