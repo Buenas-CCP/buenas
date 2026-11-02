@@ -105,3 +105,58 @@ Para apagar o banco e os dados: `docker compose down -v`.
 <img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-37" src="https://github.com/user-attachments/assets/208f6837-5572-4e0d-ba14-87e3caa46c9a" />
 <img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-56" src="https://github.com/user-attachments/assets/e3e537c6-03d3-4e9e-b8c7-03336be9d3a1" />
 <img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-58-15" src="https://github.com/user-attachments/assets/8b8b8b8b-8b8b-8b8b-8b8b-8b8b8b8b8b8b" />
+
+
+## Diagrama Entidade-Relacionamento
+
+O diagrama abaixo representa a estrutura atual do banco de dados do Buenas Connection.
+
+```mermaid
+erDiagram
+    USUARIO ||--o{ CURSO : "cria como professor"
+    CURSO ||--o{ MODULO : "possui"
+    MODULO ||--o{ AULA : "contém"
+    AULA ||--o{ MATERIAL : "possui"
+
+    USUARIO {
+        int id PK
+        string username
+        string email
+        string password
+        string papel
+    }
+
+    CURSO {
+        int id PK
+        string titulo
+        text descricao
+        string turno
+        string modalidade
+        int carga_horaria
+        int professor_id FK
+        datetime criado_em
+    }
+
+    MODULO {
+        int id PK
+        int curso_id FK
+        string titulo
+        text descricao
+        int ordem
+    }
+
+    AULA {
+        int id PK
+        int modulo_id FK
+        string titulo
+        text conteudo
+        int ordem
+    }
+
+    MATERIAL {
+        int id PK
+        int aula_id FK
+        string titulo
+        string arquivo
+        datetime data_criacao
+    }
