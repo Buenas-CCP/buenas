@@ -18,6 +18,48 @@ A plataforma também contará com recursos de Inteligência Artificial, incluind
 - Docker
 - Inteligência Artificial / RAG
 
+Popular o banco com dados de demonstração
+
+Para facilitar o desenvolvimento e a apresentação do Buenas Connection, o projeto possui um comando que cria usuários de demonstração, cursos, aulas, materiais e matrículas.
+
+Executar
+
+Com o ambiente virtual ativado e as dependências instaladas, execute na raiz do projeto:
+
+python manage.py migrate
+python manage.py seed
+
+O comando pode ser executado novamente sem duplicar os registros de demonstração.
+
+Contas de teste
+
+Usuário
+
+Papel
+
+professora.ana
+
+Professora
+
+professor.carlos
+
+Professor
+
+aluna.maria
+
+Aluna
+
+aluno.joao
+
+Aluno
+
+aluna.julia
+
+Aluna
+
+Senha inicial das contas criadas pelo seed: BuenasDemo2026!
+
+Essas contas são destinadas exclusivamente ao desenvolvimento e à demonstração. Não utilize a senha de teste em ambientes de produção.
 ## Banco de dados (PostgreSQL com Docker)
 
 Pré-requisito: Docker Desktop instalado e aberto.
@@ -46,5 +88,4 @@ Para apagar o banco e os dados: `docker compose down -v`.
 <img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-56-53" src="https://github.com/user-attachments/assets/ea776ff7-d0ac-489d-99c5-a5a1f0dfb282" />
 <img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-37" src="https://github.com/user-attachments/assets/208f6837-5572-4e0d-ba14-87e3caa46c9a" />
 <img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-56" src="https://github.com/user-attachments/assets/e3e537c6-03d3-4e9e-b8c7-03336be9d3a1" />
-
-
+<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-58-15" src="https://github.com/user-attachments/assets/8b8b8b8b-8b8b-8b8b-8b8b-8b8b8b8b8b8b" />
