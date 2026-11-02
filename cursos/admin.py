@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from .models import Curso, Modulo, Aula
+
 # Register your models here.
 
 from .models import Curso

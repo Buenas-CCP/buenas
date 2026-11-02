@@ -1,10 +1,24 @@
 from django.conf import settings
 from django.db import models
 
+
 # Create your models here.
 class Curso(models.Model):
+    class Turno(models.TextChoices):
+        MATUTINO = "M", "Matutino"
+        VESPERTINO = "T", "Vespertino"
+        NOTURNO = "N", "Noturno"
+
+    class Modalidade(models.TextChoices):
+        PRESENCIAL = "P", "Presencial"
+        EAD = "E", "EAD"
+        HIBRIDO = "H", "Híbrido"
+
     titulo = models.CharField(max_length=150)
     descricao = models.TextField()
+    turno = models.CharField(max_length=1, choices=Turno.choices, default=Turno.MATUTINO)
+    modalidade = models.CharField(max_length=1, choices=Modalidade.choices, default=Modalidade.PRESENCIAL)
+    carga_horaria = models.PositiveIntegerField()
     professor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
