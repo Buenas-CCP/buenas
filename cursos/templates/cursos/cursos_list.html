@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
 {% block content %}
     <section class="container page-shell">
@@ -11,17 +11,13 @@
             
             {% for curso in cursos %}
                 <article class="course-card">
-                    {% if curso.online %}
-                        <span class="badge">Online</span>
-                    {% else %}
-                        <span class="badge">Presencial</span>
-                    {% endif %}
-                    <h3>{{ curso.nome }}</h3>
+                    <span class="badge">{{ curso.get_modalidade_display }}</span>
+                    <h3>{{ curso.titulo }}</h3>
                     <p>{{ curso.descricao }}</p>
                     <ul>
-                        <li>{{ curso.carga_horaria }}h de conteúdo</li>
-                        <li>{{ curso.turno }}</li>
-                        <li>Material digital</li>
+                        <li>{{ curso.carga_horaria }} horas de conteúdo</li>
+                        <li>{{ curso.get_turno_display }}</li>
+                        <li>{{ curso.get_modalidade_display }}</li>
                     </ul>
 
                     <a href="{% url 'cursos:curso_detail' curso.id %}" class="btn btn-primary">Ver Detalhes</a>

@@ -11,13 +11,13 @@
         {% endblock extrastyle %}
     </head>
     <body>
-        {% include 'fragments/header.html' %}
-        {% include 'fragments/nav.html' %}
+        {% include "fragments/header.html" %}
+        {% include "fragments/nav.html" %}
 
         <main>
             {% block content %}
             {% endblock content %}
         </main>
-        {% include 'fragments/footer.html' %}
+        {% include "fragments/footer.html" %}
     </body>
 </html>
