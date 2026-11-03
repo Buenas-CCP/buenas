@@ -1,12 +1,35 @@
 # Buenas Connection
 
-Plataforma de cursos online desenvolvida com Django, HTML, CSS e JavaScript.
+Plataforma de cursos online desenvolvida com Django, HTML, CSS, JavaScript e PostgreSQL. O projeto busca conectar professores e alunos em um ambiente de aprendizagem, permitindo a criação e a organização de cursos, módulos, aulas e materiais didáticos.
 
-O projeto tem como objetivo conectar professores e alunos em um ambiente de aprendizagem, permitindo a publicação de cursos, aulas e materiais didáticos.
+> **Status do projeto:** este README documenta as estruturas e configurações identificadas nos arquivos compartilhados. Recursos de Inteligência Artificial, transcrição de videoaulas, RAG e pgvector são apresentados como planejados, não como funcionalidades já implementadas.
 
-A plataforma também contará com recursos de Inteligência Artificial, incluindo transcrição de videoaulas e um sistema de RAG para que os alunos possam fazer perguntas sobre o conteúdo das aulas.
+## Sumário
+
+- [Funcionalidades e estrutura atual](#funcionalidades-e-estrutura-atual)
+- [Tecnologias](#tecnologias)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Configuração do ambiente](#configuração-do-ambiente)
+- [Banco de dados com Docker](#banco-de-dados-com-docker)
+- [Executar o projeto](#executar-o-projeto)
+- [Dados de demonstração](#dados-de-demonstração)
+- [Diagrama do banco de dados](#diagrama-do-banco-de-dados)
+- [Telas do sistema](#telas-do-sistema)
+- [Equipe](#equipe)
+
+## Funcionalidades e estrutura atual
+
+Com base nos modelos Django enviados, a estrutura de dados contempla:
+
+- Usuários com papéis de professor e aluno.
+- Cursos associados a um professor.
+- Módulos organizados dentro de cursos.
+- Aulas organizadas dentro de módulos.
+- Materiais associados às aulas.
 
 ## Tecnologias
+
+### Utilizadas na estrutura atual
 
 - Python
 - Django
@@ -14,149 +37,199 @@ A plataforma também contará com recursos de Inteligência Artificial, incluind
 - CSS
 - JavaScript
 - PostgreSQL
-- pgvector
-- Docker
-- Inteligência Artificial / RAG
+- Docker e Docker Compose
+- `python-dotenv` para leitura de variáveis de ambiente
+
+### Planejadas
+
+- Inteligência Artificial
+- Transcrição automática de videoaulas
+- RAG (Retrieval-Augmented Generation) para perguntas e respostas sobre o conteúdo das aulas
+- pgvector para armazenamento e busca vetorial
+
+## Estrutura do projeto
+
+Abaixo está uma visão resumida dos aplicativos identificados nos arquivos enviados. A árvore completa pode ser atualizada conforme a organização real do repositório.
+
+```text
+buenas/
+├── autenticacao/
+│   ├── models.py
+│   └── templates/
+├── core/
+│   └── models.py
+├── cursos/
+│   └── models.py
+├── templates/
+├── boas/                 # pacote de configuração do projeto (ajuste ao nome real, se diferente)
+├── manage.py
+├── requirements.txt
+├── docker-compose.yml
+└── .env.example
+```
+
+### Aplicativos
+
+- **autenticacao:** modelo de usuário personalizado, com os papéis Professor e Aluno.
+- **cursos:** modelos de Curso, Modulo, Aula e Material.
+- **core:** aplicativo central do projeto. O `core/models.py` enviado não declara modelos próprios.
 
 ## Configuração do ambiente
 
-As configurações sensíveis e de execução são lidas do arquivo `.env`. Crie o arquivo a partir do exemplo e substitua os valores de demonstração:
+### Pré-requisitos
+
+- Python 3.10 ou compatível com as dependências do projeto
+- Git
+- Docker e Docker Compose (para executar o PostgreSQL em contêiner)
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/Buenas-CCP/buenas.git
+cd buenas
+```
+
+### 2. Criar e ativar o ambiente virtual
+
+Linux:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+py -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Instalar as dependências
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configurar as variáveis de ambiente
+
+Crie seu arquivo `.env` a partir do exemplo:
 
 ```bash
 cp .env.example .env
 ```
 
-Defina uma chave secreta própria em `SECRET_KEY`. Em ambientes de produção, use `DEBUG=False` e informe os domínios permitidos em `ALLOWED_HOSTS`, separados por vírgulas:
+Edite o `.env` e preencha os valores necessários. Exemplo de configuração para desenvolvimento local:
 
 ```env
-SECRET_KEY=sua-chave-secreta
-DEBUG=False
-ALLOWED_HOSTS=exemplo.com,www.exemplo.com
+SECRET_KEY=gere-uma-chave-local
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+POSTGRES_DB=buenas
+POSTGRES_USER=buenas
+POSTGRES_PASSWORD=defina-uma-senha-local
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
 ```
 
-Popular o banco com dados de demonstração
+O arquivo `.env` contém configurações locais e não deve ser enviado ao repositório. Em produção, use uma `SECRET_KEY` segura, `DEBUG=False`, hosts autorizados e credenciais próprias.
 
-Para facilitar o desenvolvimento e a apresentação do Buenas Connection, o projeto possui um comando que cria usuários de demonstração, cursos, aulas, materiais e matrículas.
+## Banco de dados com Docker
 
-Executar
+O `docker-compose.yml` fornecido configura um serviço PostgreSQL e um volume persistente para os dados.
 
-Com o ambiente virtual ativado e as dependências instaladas, execute na raiz do projeto:
+Com o Docker em execução, inicie o banco:
 
+```bash
+docker compose up -d db
+```
+
+Verifique o estado do contêiner:
+
+```bash
+docker compose ps
+```
+
+> **Atenção à porta 5432:** se já existir um PostgreSQL instalado e ativo na máquina, ele poderá ocupar essa porta e impedir a inicialização do contêiner. Nesse caso, pare o serviço local ou configure uma porta externa diferente no `docker-compose.yml` e ajuste `POSTGRES_PORT` no `.env`.
+
+Para parar o contêiner sem apagar os dados:
+
+```bash
+docker compose stop
+```
+
+Para remover os contêineres e a rede:
+
+```bash
+docker compose down
+```
+
+> `docker compose down -v` também remove o volume do banco e apaga os dados persistidos. Use somente se realmente quiser reiniciar o banco do zero.
+
+## Executar o projeto
+
+Com o ambiente virtual ativado, as dependências instaladas e o PostgreSQL disponível:
+
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+Acesse no navegador:
+
+```text
+http://127.0.0.1:8000/
+```
+
+Para criar um usuário administrador do Django:
+
+```bash
+python manage.py createsuperuser
+```
+
+## Dados de demonstração
+
+O projeto disponibiliza o comando `seed` para popular o banco com registros de demonstração. Com o ambiente configurado, execute:
+
+```bash
 python manage.py migrate
 python manage.py seed
+```
 
-O comando pode ser executado novamente sem duplicar os registros de demonstração.
+O comando foi descrito no README anterior como idempotente, podendo ser executado novamente sem duplicar os registros de demonstração.
 
-Contas de teste
+### Contas de teste
 
-Usuário
+| Usuário | Papel |
+|---|---|
+| `professora.ana` | Professora |
+| `professor.carlos` | Professor |
+| `aluna.maria` | Aluna |
+| `aluno.joao` | Aluno |
+| `aluna.julia` | Aluna |
 
-Papel
-
-professora.ana
-
-Professora
-
-professor.carlos
-
-Professor
-
-aluna.maria
-
-Aluna
-
-aluno.joao
-
-Aluno
-
-aluna.julia
-
-Aluna
-
-Senha inicial das contas criadas pelo seed: BuenasDemo2026!
+**Senha inicial das contas criadas pelo seed:** `BuenasDemo2026!`
 
 Essas contas são destinadas exclusivamente ao desenvolvimento e à demonstração. Não utilize a senha de teste em ambientes de produção.
-## Banco de dados (PostgreSQL com Docker)
 
-Pré-requisito: Docker Desktop instalado e aberto.
+## Diagrama do banco de dados
 
-1. Copie o arquivo de variáveis e ajuste a senha:
-```bash
-   cp .env.example .env
-```
-2. Suba o banco:
-```bash
-   docker compose up -d
-```
-3. Aplique as migrations e crie um superusuário:
-```bash
-   python manage.py migrate
-   python manage.py createsuperuser
-```
+O diagrama editável do modelo de dados está no arquivo [`docs/diagrama-banco-dados.drawio`](docs/diagrama-banco-dados.drawio). Abra-o no [diagrams.net (draw.io)](https://app.diagrams.net/) para visualizar ou editar.
 
-Para parar o banco: `docker compose stop` (os dados são mantidos).
-Para apagar o banco e os dados: `docker compose down -v`.
+O diagrama representa somente os modelos presentes nos arquivos enviados: `Usuario`, `Curso`, `Modulo`, `Aula` e `Material`. O `core/models.py` compartilhado não declara entidades. O modelo `Usuario` herda os campos padrão de `AbstractUser`; o diagrama destaca os campos mais relevantes e o campo personalizado `papel`.
+
+## Telas do sistema
+
+As capturas antigas foram retiradas desta versão porque, segundo a revisão do projeto, não representam mais o estágio atual da aplicação.
+
+Adicione aqui novas capturas feitas na versão atual do sistema. Recomenda-se salvar as imagens em `docs/screenshots/` e incorporá-las com caminhos relativos, por exemplo:
+
+```markdown
+![Página inicial](docs/screenshots/pagina-inicial.png)
+```
 
 ## Equipe
 
 - Gustavo Sousa Araújo
 - Jean Lucas Bezerra de Oliveira
-<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-56-53" src="https://github.com/user-attachments/assets/ea776ff7-d0ac-489d-99c5-a5a1f0dfb282" />
-<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-37" src="https://github.com/user-attachments/assets/208f6837-5572-4e0d-ba14-87e3caa46c9a" />
-<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-57-56" src="https://github.com/user-attachments/assets/e3e537c6-03d3-4e9e-b8c7-03336be9d3a1" />
-<img width="1418" height="620" alt="Captura de tela de 2026-10-15 17-58-15" src="https://github.com/user-attachments/assets/8b8b8b8b-8b8b-8b8b-8b8b-8b8b8b8b8b8b" />
-
-
-## Diagrama Entidade-Relacionamento
-
-O diagrama abaixo representa a estrutura atual do banco de dados do Buenas Connection.
-
-```mermaid
-erDiagram
-    USUARIO ||--o{ CURSO : "cria como professor"
-    CURSO ||--o{ MODULO : "possui"
-    MODULO ||--o{ AULA : "contém"
-    AULA ||--o{ MATERIAL : "possui"
-
-    USUARIO {
-        int id PK
-        string username
-        string email
-        string password
-        string papel
-    }
-
-    CURSO {
-        int id PK
-        string titulo
-        text descricao
-        string turno
-        string modalidade
-        int carga_horaria
-        int professor_id FK
-        datetime criado_em
-    }
-
-    MODULO {
-        int id PK
-        int curso_id FK
-        string titulo
-        text descricao
-        int ordem
-    }
-
-    AULA {
-        int id PK
-        int modulo_id FK
-        string titulo
-        text conteudo
-        int ordem
-    }
-
-    MATERIAL {
-        int id PK
-        int aula_id FK
-        string titulo
-        string arquivo
-        datetime data_criacao
-    }

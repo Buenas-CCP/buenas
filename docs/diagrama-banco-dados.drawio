@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-02T00:00:00.000Z" agent="ChatGPT" version="24.7.17" type="device">
+  <diagram id="buenas-er" name="Modelo de dados">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="usuario" value="&lt;b&gt;USUARIO&lt;/b&gt;&lt;hr&gt;PK  id : AutoField&lt;br&gt;username : CharField (AbstractUser)&lt;br&gt;email : EmailField (AbstractUser)&lt;br&gt;password : CharField (AbstractUser)&lt;br&gt;papel : CharField (professor/aluno)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A9CC6;fontColor=#243447;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="110" width="300" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="curso" value="&lt;b&gt;CURSO&lt;/b&gt;&lt;hr&gt;PK  id : AutoField&lt;br&gt;titulo : CharField(150)&lt;br&gt;descricao : TextField&lt;br&gt;turno : CharField(1)&lt;br&gt;modalidade : CharField(1)&lt;br&gt;carga_horaria : PositiveIntegerField&lt;br&gt;FK  professor_id : Usuario&lt;br&gt;criado_em : DateTimeField" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A9CC6;fontColor=#243447;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="90" width="340" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="modulo" value="&lt;b&gt;MODULO&lt;/b&gt;&lt;hr&gt;PK  id : AutoField&lt;br&gt;FK  curso_id : Curso&lt;br&gt;titulo : CharField(150)&lt;br&gt;descricao : TextField (blank)&lt;br&gt;ordem : PositiveIntegerField&lt;br&gt;&lt;i&gt;Único: (curso, ordem)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A9CC6;fontColor=#243447;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="110" width="300" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="aula" value="&lt;b&gt;AULA&lt;/b&gt;&lt;hr&gt;PK  id : AutoField&lt;br&gt;FK  modulo_id : Modulo&lt;br&gt;titulo : CharField(150)&lt;br&gt;conteudo : TextField (blank)&lt;br&gt;ordem : PositiveIntegerField&lt;br&gt;&lt;i&gt;Único: (modulo, ordem)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A9CC6;fontColor=#243447;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="440" width="300" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="material" value="&lt;b&gt;MATERIAL&lt;/b&gt;&lt;hr&gt;PK  id : AutoField&lt;br&gt;FK  aula_id : Aula&lt;br&gt;titulo : CharField(150)&lt;br&gt;arquivo : FileField&lt;br&gt;data_criacao : DateTimeField" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A9CC6;fontColor=#243447;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="480" width="340" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="nota" value="&lt;b&gt;Observações&lt;/b&gt;&lt;br&gt;• Usuario herda os demais campos e relações de Django AbstractUser.&lt;br&gt;• Curso.professor usa settings.AUTH_USER_MODEL.&lt;br&gt;• core/models.py enviado não declara modelos.&lt;br&gt;• Matrícula não foi incluída: não aparece nos models.py enviados." style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#5E4B1C;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="70" y="420" width="340" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="1 professor  —  0..N cursos" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#426B96;strokeWidth=2;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="usuario" target="curso">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="1 curso  —  0..N módulos" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#426B96;strokeWidth=2;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="curso" target="modulo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="1 módulo  —  0..N aulas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#426B96;strokeWidth=2;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="modulo" target="aula">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="1 aula  —  0..N materiais" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#426B96;strokeWidth=2;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="aula" target="material">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
