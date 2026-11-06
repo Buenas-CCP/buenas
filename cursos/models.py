@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 # Create your models here.
@@ -89,3 +90,10 @@ class Material(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Materias(models.Model):
+    materia = models.CharField(_("Materia"), max_length=50)
+
+    def __str__(self):
+        return self.materia
