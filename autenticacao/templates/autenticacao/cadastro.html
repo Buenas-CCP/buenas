@@ -1,4 +1,4 @@
-{% extends 'autenticacao/form_base.html' %}
+{% extends "contas/form_base.html" %}
 {% block form_eyebrow %}Cadastro{% endblock form_eyebrow %}
 {% block form_title %}Crie sua conta{% endblock form_title %}
 {% block form_description %}Preencha os dados abaixo para começar.{% endblock form_description %}
@@ -9,11 +9,11 @@
     <div class="form-field">
         <label for="id_nome">Nome</label>
         <input type="text"
-               id="id_nome"
-               name="nome"
-               autocomplete="name"
-               autofocus
-               required>
+            id="id_nome"
+            name="nome"
+            autocomplete="name"
+            autofocus
+            required>
     </div>
     <div class="form-field">
         <label for="id_email">E-mail</label>
@@ -22,11 +22,11 @@
     <div class="form-field">
         <label for="id_senha">Senha</label>
         <input type="password"
-               id="id_senha"
-               name="senha"
-               autocomplete="new-password"
-               minlength="8"
-               required>
+            id="id_senha"
+            name="senha"
+            autocomplete="new-password"
+            minlength="8"
+            required>
     </div>
     <fieldset class="form-field">
         <legend>Eu sou</legend>

@@ -1,16 +1,53 @@
-from django.shortcuts import render
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 # Create your views here.
 
 
 def login_view(request):
-    # Apenas interface: a autenticação será implementada em outra issue.
+    if request.method == "GET":
+        return render(request, 'autenticacao/login.html')
+
+    identificador = request.POST.get('identificador')
+    senha = request.POST.get('senha')
+
+    usuario = authenticate(
+        request,
+        matricula=identificador,
+        password = senha,
+    )
+
+    if usuario is not None:
+        login(request, usuario)
+
+        next = request.POST.get('next') or request.GET.get('next')
+
+        if next and url_has_allowed_host_and_scheme(
+            next,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next)
+        return redirect(settings.LOGIN_REDIRECT_URL)
+
+    messages.error(request, "Matrícula ou senha inválidas.")
     return render(request, 'autenticacao/login.html')
+
+def logout_view(request):
+    logout(request)
+    return redirect(settings.LOGOUT_REDIRECT_URL)
+
+
 
 def cadastro_view(request):
     # Apenas interface: a criação de usuário será implementada em outra issue.
     return render(request, 'autenticacao/cadastro.html')
 
+@login_required
 def painel(request):
     # Dados fixos, apenas para a interface.
     cursos = [
