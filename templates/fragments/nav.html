@@ -7,14 +7,16 @@
         </ul>
 
         <div class="nav-links">
-            {% if user.is_authenticated %}
-                <a href="{% url 'autenticacao:painel' %}" class="btn btn-success">Painel</a>
-                <a href="{% url 'autenticacao:perfil' %}" class="btn btn-secondary">Meu perfil</a>
-                <a href="{% url 'autenticacao:alterar_senha' %}" class="btn btn-primary">Alterar senha</a>
-            {% else %}
-                <a href="{% url 'autenticacao:login' %}" class="btn btn-secondary">Login</a>
+            
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'autenticacao:painel' %}" class="btn btn-primary">Painel</a>
+            <a href="{% url 'autenticacao:logout' %}" class="btn btn-secondary">Sair</a>
+                {% else %}
                 <a href="{% url 'autenticacao:cadastro' %}" class="btn btn-primary">Cadastro</a>
+                <a href="{% url 'autenticacao:login' %}" class="btn btn-secondary">Login</a>
+
             {% endif %}
+                
+            </div>
         </div>
-    </div>
 </nav>

@@ -1,4 +1,4 @@
-{% extends 'autenticacao/form_base.html' %}
+{% extends "contas/form_base.html" %}
 {% block form_eyebrow %}Acesso{% endblock form_eyebrow %}
 {% block form_title %}Entrar na sua conta{% endblock form_title %}
 {% block form_description %}Informe seus dados para continuar seus estudos.{% endblock form_description %}
@@ -9,19 +9,19 @@
     <div class="form-field">
         <label for="id_identificador">E-mail ou usuário</label>
         <input type="text"
-               id="id_identificador"
-               name="identificador"
-               autocomplete="username"
-               autofocus
-               required>
+            id="id_identificador"
+            name="identificador"
+            autocomplete="username"
+            autofocus
+            required>
     </div>
     <div class="form-field">
         <label for="id_senha">Senha</label>
         <input type="password"
-               id="id_senha"
-               name="senha"
-               autocomplete="current-password"
-               required>
+            id="id_senha"
+            name="senha"
+            autocomplete="current-password"
+            required>
     </div>
 {% endblock form_fields %}
 {% block form_submit %}Entrar{% endblock form_submit %}

@@ -1,42 +1,54 @@
-from django.shortcuts import render
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import UpdateView
-from django.urls import reverse_lazy
-from .forms import PerfilForm
-from .models import Usuario
-from django.contrib.auth.views import PasswordChangeView
-from django.contrib.auth.forms import PasswordChangeForm
-from django.contrib.auth import authenticate, login
-from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 # Create your views here.
 
 
 def login_view(request):
-    if request.method == 'POST':
-        identificador = request.POST.get('identificador')
-        senha = request.POST.get('senha')
+    if request.method == "GET":
+        return render(request, 'autenticacao/login.html')
 
-        usuario = authenticate(
-            request,
-            username=identificador,
-            password=senha
-        )
+    identificador = request.POST.get('identificador')
+    senha = request.POST.get('senha')
 
-        if usuario is not None:
-            login(request, usuario)
-            return redirect('autenticacao:painel')
+    usuario = authenticate(
+        request,
+        matricula=identificador,
+        password = senha,
+    )
 
-        messages.error(request, 'Usuário ou senha inválidos.')
+    if usuario is not None:
+        login(request, usuario)
 
+        next = request.POST.get('next') or request.GET.get('next')
+
+        if next and url_has_allowed_host_and_scheme(
+            next,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next)
+        return redirect(settings.LOGIN_REDIRECT_URL)
+
+    messages.error(request, "Matrícula ou senha inválidas.")
     return render(request, 'autenticacao/login.html')
+
+def logout_view(request):
+    logout(request)
+    return redirect(settings.LOGOUT_REDIRECT_URL)
+
+
 
 def cadastro_view(request):
     # Apenas interface: a criação de usuário será implementada em outra issue.
     messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
     return render(request, 'autenticacao/cadastro.html')
 
+@login_required
 def painel(request):
     # Dados fixos, apenas para a interface.
     cursos = [
