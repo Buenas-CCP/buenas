@@ -1,3 +1,4 @@
+
 <nav class="main-nav">
     <div class="container">
         <ul class="nav-list">
@@ -14,7 +15,10 @@
             {% else %}
                 <a href="{% url 'autenticacao:login' %}" class="btn btn-secondary">Login</a>
                 <a href="{% url 'autenticacao:cadastro' %}" class="btn btn-primary">Cadastro</a>
-                <a href="{% url 'autenticacao:painel' %}" class="btn btn-success">Painel</a>
+                <a href="{% url 'autenticacao:login' %}" class="btn btn-secondary">Login</a>
+
+            {% endif %}
+                
+            </div>
         </div>
-    </div>
 </nav>
