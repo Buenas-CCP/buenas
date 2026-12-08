@@ -1,11 +1,36 @@
 from django.shortcuts import render
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import UpdateView
+from django.urls import reverse_lazy
+from .forms import PerfilForm
+from .models import Usuario
+from django.contrib.auth.views import PasswordChangeView
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import authenticate, login
+from django.shortcuts import render, redirect
 
 # Create your views here.
 
 
 def login_view(request):
-     return render(request, 'autenticacao/login.html')
+    if request.method == 'POST':
+        identificador = request.POST.get('identificador')
+        senha = request.POST.get('senha')
+
+        usuario = authenticate(
+            request,
+            username=identificador,
+            password=senha
+        )
+
+        if usuario is not None:
+            login(request, usuario)
+            return redirect('autenticacao:painel')
+
+        messages.error(request, 'Usuário ou senha inválidos.')
+
+    return render(request, 'autenticacao/login.html')
 
 def cadastro_view(request):
     # Apenas interface: a criação de usuário será implementada em outra issue.
@@ -38,3 +63,27 @@ def painel(request):
         ],
     }
     return render(request, "autenticacao/painel.html", context)
+
+
+class PerfilUpdateView(LoginRequiredMixin, UpdateView):
+    model = Usuario
+    form_class = PerfilForm
+    template_name = 'autenticacao/perfil.html'
+    success_url = reverse_lazy('autenticacao:perfil')
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Perfil atualizado com sucesso!')
+        return super().form_valid(form)
+    
+    
+class AlterarSenhaView(LoginRequiredMixin, PasswordChangeView):
+    form_class = PasswordChangeForm
+    template_name = 'autenticacao/alterar_senha.html'
+    success_url = reverse_lazy('autenticacao:perfil')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Senha alterada com sucesso!')
+        return super().form_valid(form)
