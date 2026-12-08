@@ -45,6 +45,7 @@ def logout_view(request):
 
 def cadastro_view(request):
     # Apenas interface: a criação de usuário será implementada em outra issue.
+    messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
     return render(request, 'autenticacao/cadastro.html')
 
 @login_required
@@ -74,3 +75,27 @@ def painel(request):
         ],
     }
     return render(request, "autenticacao/painel.html", context)
+
+
+class PerfilUpdateView(LoginRequiredMixin, UpdateView):
+    model = Usuario
+    form_class = PerfilForm
+    template_name = 'autenticacao/perfil.html'
+    success_url = reverse_lazy('autenticacao:perfil')
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Perfil atualizado com sucesso!')
+        return super().form_valid(form)
+    
+    
+class AlterarSenhaView(LoginRequiredMixin, PasswordChangeView):
+    form_class = PasswordChangeForm
+    template_name = 'autenticacao/alterar_senha.html'
+    success_url = reverse_lazy('autenticacao:perfil')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Senha alterada com sucesso!')
+        return super().form_valid(form)

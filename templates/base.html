@@ -13,11 +13,29 @@
     <body>
         {% include "fragments/header.html" %}
         {% include "fragments/nav.html" %}
+        {% if messages %}
+    <div class="messages-container" aria-label="Notificações">
+        {% for message in messages %}
+            <div class="message message-{{ message.tags }}"
+                 role="{% if message.tags == 'error' or message.tags == 'warning' %}alert{% else %}status{% endif %}">
+
+                <span>{{ message }}</span>
+
+                <button type="button"
+                        class="message-close"
+                        aria-label="Fechar mensagem">
+                    &times;
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
 
         <main>
             {% block content %}
             {% endblock content %}
         </main>
         {% include "fragments/footer.html" %}
+        <script src="{% static 'js/components.js' %}"></script>
     </body>
 </html>
