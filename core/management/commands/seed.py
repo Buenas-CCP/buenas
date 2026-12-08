@@ -1,10 +1,10 @@
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from core.models import Aula, Material, Matricula, Usuario
-from cursos.models import Curso
-
+from cursos.models import Curso, Material
+from matriculas.models import Matricula
 
 SENHA_TESTE = "BuenasDemo2026!"
 
@@ -58,107 +58,113 @@ class Command(BaseCommand):
         usuarios = {}
 
         for dados in usuarios_demo:
-            papel = dados.pop("papel")
+            papel = dados["papel"]
             username = dados["username"]
 
             user, criado = User.objects.get_or_create(
                 username=username,
-                defaults=dados,
+                defaults={campo: valor for campo, valor in dados.items() if campo != "papel"},
             )
 
             if criado:
                 user.set_password(SENHA_TESTE)
+                user.papel = papel
                 user.save()
-
-            Usuario.objects.get_or_create(
-                usuario=user,
-                defaults={"papel": papel},
-            )
+            elif user.papel != papel:
+                user.papel = papel
+                user.save(update_fields=["papel"])
 
             usuarios[username] = user
 
-        self.stdout.write(
-            self.style.SUCCESS("Professores e alunos verificados.")
-        )
+        self.stdout.write(self.style.SUCCESS("Professores e alunos verificados."))
 
         # 2. Criar cursos, aulas e materiais.
         dados_cursos = [
             {
-                "nome": "Programação em Python",
+                "titulo": "Programação em Python",
                 "descricao": "Fundamentos de programação com Python.",
                 "carga_horaria": 60,
-                "turno": "Vespertino",
-                "online": True,
-                "aulas": [
+                "turno": "T",
+                "modalidade": "E",
+                "professor": "professora.ana",
+                "modulos": [
                     {
-                        "titulo": "Introdução ao Python",
+                        "titulo": "Fundamentos de Python",
                         "descricao": "Conhecendo a linguagem e sua sintaxe.",
-                        "materiais": [
+                        "aulas": [
                             {
-                                "titulo": "Documentação do Python",
-                                "url": "https://docs.python.org/3/",
+                                "titulo": "Introdução ao Python",
+                                "conteudo": "Conhecendo a linguagem e sua sintaxe.",
+                                "materiais": [
+                                    ("Documentação do Python", "https://docs.python.org/3/"),
+                                    ("Guia de introdução", "https://wiki.python.org/moin/BeginnersGuide"),
+                                ],
                             },
                             {
-                                "titulo": "Guia de introdução",
-                                "url": "https://wiki.python.org/moin/BeginnersGuide",
-                            },
-                        ],
-                    },
-                    {
-                        "titulo": "Variáveis e tipos de dados",
-                        "descricao": "Aprendendo a armazenar e manipular dados.",
-                        "materiais": [
-                            {
-                                "titulo": "Tutorial oficial",
-                                "url": "https://docs.python.org/3/tutorial/",
+                                "titulo": "Variáveis e tipos de dados",
+                                "conteudo": "Aprendendo a armazenar e manipular dados.",
+                                "materiais": [
+                                    ("Tutorial oficial", "https://docs.python.org/3/tutorial/"),
+                                ],
                             },
                         ],
                     },
                 ],
             },
             {
-                "nome": "Desenvolvimento Web com Django",
+                "titulo": "Desenvolvimento Web com Django",
                 "descricao": "Construção de aplicações web usando Django.",
                 "carga_horaria": 80,
-                "turno": "Matutino",
-                "online": True,
-                "aulas": [
+                "turno": "M",
+                "modalidade": "E",
+                "professor": "professor.carlos",
+                "modulos": [
                     {
-                        "titulo": "Introdução ao Django",
-                        "descricao": "Estrutura de um projeto Django.",
-                        "materiais": [
+                        "titulo": "Desenvolvimento com Django",
+                        "descricao": "Construção de aplicações web usando Django.",
+                        "aulas": [
                             {
-                                "titulo": "Documentação do Django",
-                                "url": "https://docs.djangoproject.com/",
+                                "titulo": "Introdução ao Django",
+                                "conteudo": "Estrutura de um projeto Django.",
+                                "materiais": [
+                                    ("Documentação do Django", "https://docs.djangoproject.com/"),
+                                ],
                             },
-                        ],
-                    },
-                    {
-                        "titulo": "Models e banco de dados",
-                        "descricao": "Representação dos dados com modelos.",
-                        "materiais": [
                             {
-                                "titulo": "Tutorial de modelos",
-                                "url": "https://docs.djangoproject.com/en/stable/topics/db/models/",
+                                "titulo": "Models e banco de dados",
+                                "conteudo": "Representação dos dados com modelos.",
+                                "materiais": [
+                                    (
+                                        "Tutorial de modelos",
+                                        "https://docs.djangoproject.com/en/stable/topics/db/models/",
+                                    ),
+                                ],
                             },
                         ],
                     },
                 ],
             },
             {
-                "nome": "HTML e CSS",
+                "titulo": "HTML e CSS",
                 "descricao": "Fundamentos para criação de páginas web.",
                 "carga_horaria": 40,
-                "turno": "Noturno",
-                "online": True,
-                "aulas": [
+                "turno": "N",
+                "modalidade": "E",
+                "professor": "professora.ana",
+                "modulos": [
                     {
-                        "titulo": "Estrutura HTML",
-                        "descricao": "Elementos e estrutura de uma página.",
-                        "materiais": [
+                        "titulo": "Fundamentos de HTML e CSS",
+                        "descricao": "Fundamentos para criação de páginas web.",
+                        "aulas": [
                             {
-                                "titulo": "MDN HTML",
-                                "url": "https://developer.mozilla.org/pt-BR/docs/Web/HTML",
+                                "titulo": "Estrutura HTML",
+                                "conteudo": "Elementos e estrutura de uma página.",
+                                "materiais": [
+                                    (
+                                        "MDN HTML",
+                                        "https://developer.mozilla.org/pt-BR/docs/Web/HTML",
+                                    ),
+                                ],
                             },
                         ],
                     },
@@ -169,37 +175,47 @@ class Command(BaseCommand):
         cursos = {}
 
         for dados in dados_cursos:
-            aulas_dados = dados.pop("aulas")
-            nome = dados["nome"]
+            modulos_dados = dados.pop("modulos")
+            nome = dados["titulo"]
+            professor = usuarios[dados.pop("professor")]
 
             curso, _ = Curso.objects.get_or_create(
-                nome=nome,
-                defaults=dados,
+                titulo=nome,
+                defaults={**dados, "professor": professor},
             )
+            if curso.professor_id != professor.id:
+                curso.professor = professor
+                curso.save(update_fields=["professor"])
             cursos[nome] = curso
 
-            for ordem, dados_aula in enumerate(aulas_dados, start=1):
-                materiais_dados = dados_aula.pop("materiais")
-
-                aula, _ = Aula.objects.get_or_create(
-                    curso=curso,
-                    ordem=ordem,
-                    defaults=dados_aula,
+            for ordem_modulo, dados_modulo in enumerate(modulos_dados, start=1):
+                aulas_dados = dados_modulo.pop("aulas")
+                modulo, _ = curso.modulos.get_or_create(
+                    ordem=ordem_modulo,
+                    defaults=dados_modulo,
                 )
 
-                for dados_material in materiais_dados:
-                    Material.objects.get_or_create(
-                        aula=aula,
-                        titulo=dados_material["titulo"],
-                        defaults={
-                            "descricao": "",
-                            "url": dados_material["url"],
-                        },
+                for ordem_aula, dados_aula in enumerate(aulas_dados, start=1):
+                    materiais_dados = dados_aula.pop("materiais")
+
+                    aula, _ = modulo.aulas.get_or_create(
+                        ordem=ordem_aula,
+                        defaults=dados_aula,
                     )
 
-        self.stdout.write(
-            self.style.SUCCESS("Cursos, aulas e materiais verificados.")
-        )
+                    for titulo_material, url_material in materiais_dados:
+                        material, criado = Material.objects.get_or_create(
+                            aula=aula,
+                            titulo=titulo_material,
+                        )
+                        if criado:
+                            material.arquivo.save(
+                                f"{titulo_material.lower().replace(' ', '-')}.txt",
+                                ContentFile(f"Material de referência: {url_material}\n"),
+                                save=True,
+                            )
+
+        self.stdout.write(self.style.SUCCESS("Cursos, aulas e materiais verificados."))
 
         # 3. Criar matrículas.
         matriculas_demo = [
@@ -212,16 +228,13 @@ class Command(BaseCommand):
 
         for username, nome_curso in matriculas_demo:
             Matricula.objects.get_or_create(
-                aluno=usuarios[username],
+                usuario=usuarios[username],
                 curso=cursos[nome_curso],
+                defaults={
+                    "matricula": f"DEMO-{username}-{nome_curso.lower().replace(' ', '-')}",
+                },
             )
 
-        self.stdout.write(
-            self.style.SUCCESS("Matrículas verificadas.")
-        )
-        self.stdout.write(
-            self.style.SUCCESS("Seed concluído com sucesso!")
-        )
-        self.stdout.write(
-            f"Senha dos usuários criados: {SENHA_TESTE}"
-        )
+        self.stdout.write(self.style.SUCCESS("Matrículas verificadas."))
+        self.stdout.write(self.style.SUCCESS("Seed concluído com sucesso!"))
+        self.stdout.write(f"Senha dos usuários criados: {SENHA_TESTE}")
