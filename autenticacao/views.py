@@ -1,14 +1,15 @@
 from django.shortcuts import render
+from django.contrib import messages
 
 # Create your views here.
 
 
 def login_view(request):
-    # Apenas interface: a autenticação será implementada em outra issue.
-    return render(request, 'autenticacao/login.html')
+     return render(request, 'autenticacao/login.html')
 
 def cadastro_view(request):
     # Apenas interface: a criação de usuário será implementada em outra issue.
+    messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
     return render(request, 'autenticacao/cadastro.html')
 
 def painel(request):
