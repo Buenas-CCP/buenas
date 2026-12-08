@@ -1,24 +1,168 @@
-from django.shortcuts import get_object_or_404, render
+from django.db.models import Count
+from django.urls import reverse
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
-from .models import Curso
+from autenticacao.mixins import (
+    AlunoRequiredMixin,
+    ProfessorDaAulaMixin,
+    ProfessorDaMateriaMixin,
+    ProfessorDoMaterialMixin,
+    ProfessorRequiredMixin,
+)
+
+from .forms import AulaForm, MaterialForm
+from .models import Curso, Materia
 
 
-# Create your views here.
-def cursos_view(request):
-    return render(
-        request=request,
-        template_name='cursos/cursos_list.html',
-        context={'cursos': Curso.objects.select_related("professor")}
-    )
+# ---------------------------------------------------------------------------
+# Públicas: catálogo de cursos (cadastro de curso/módulo/matéria é no admin)
+# ---------------------------------------------------------------------------
+class ListCursosView(ListView):
+    model = Curso
+    template_name = "cursos/cursos_list.html"
+    context_object_name = "cursos"
 
-def curso_detail_view(request, curso_id):
-    curso = get_object_or_404(
-        Curso.objects.prefetch_related("modulos__aulas"),
-        id=curso_id,
-    )
 
-    return render(
-        request=request,
-        template_name='cursos/detalhe_curso.html',
-        context={'curso': curso}
-    )
+class DetailCursosView(DetailView):
+    model = Curso
+    template_name = "cursos/detalhe_curso.html"
+    context_object_name = "curso"
+    queryset = Curso.objects.prefetch_related("modulos__materias__professor")
+
+
+class MateriaAlunoView(AlunoRequiredMixin, DetailView):
+    """Aluno logado vê as aulas e os materiais de uma matéria (somente leitura)."""
+
+    model = Materia
+    template_name = "cursos/materia_aluno.html"
+    context_object_name = "materia"
+    queryset = Materia.objects.select_related("modulo__curso", "professor")
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["aulas"] = self.object.aulas.prefetch_related("materiais")
+        return contexto
+
+
+# ---------------------------------------------------------------------------
+# Área do professor
+# ---------------------------------------------------------------------------
+class PaginaFormMixin:
+    """Preenche o contexto que o template crud/form.html (e
+    crud/confirm_delete.html) espera, e volta para a matéria após salvar.
+
+    Requer `self.materia` (carregado pelos mixins de professor).
+    """
+
+    titulo = ""
+    url_excluir = None  # nome da URL de exclusão (só em views de edição)
+
+    def get_url_voltar(self):
+        return reverse("cursos:materia_detalhe", args=[self.materia.pk])
+
+    def get_success_url(self):
+        return self.get_url_voltar()
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        modulo = self.materia.modulo
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=self.materia.nome,
+            descricao=f"{modulo.titulo} · {modulo.curso.titulo}",
+            url_voltar=self.get_url_voltar(),
+            url_excluir=(
+                reverse(f"cursos:{self.url_excluir}", args=[self.object.pk])
+                if self.url_excluir and getattr(self, "object", None)
+                else None
+            ),
+        )
+        return contexto
+
+
+class MinhasMateriasView(ProfessorRequiredMixin, ListView):
+    """Home do professor: as matérias que ele leciona."""
+
+    template_name = "professor/materias_list.html"
+    context_object_name = "materias"
+
+    def get_queryset(self):
+        return (
+            self.request.user.materias.select_related("modulo__curso")
+            .annotate(total_aulas=Count("aulas"))
+            .order_by("modulo__curso__titulo", "modulo__ordem", "ordem")
+        )
+
+
+class MateriaDetailView(ProfessorDaMateriaMixin, DetailView):
+    """Aulas (e materiais) de uma matéria do professor."""
+
+    template_name = "professor/materia_detail.html"
+    context_object_name = "materia"
+
+    def get_object(self, queryset=None):
+        return self.materia  # já carregada e validada no mixin
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["aulas"] = self.materia.aulas.prefetch_related("materiais")
+        return contexto
+
+
+class AulaCreateView(ProfessorDaMateriaMixin, PaginaFormMixin, CreateView):
+    form_class = AulaForm
+    template_name = "crud/form.html"
+    titulo = "Nova aula"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["materia"] = self.materia
+        return kwargs
+
+
+class AulaUpdateView(ProfessorDaAulaMixin, PaginaFormMixin, UpdateView):
+    form_class = AulaForm
+    template_name = "crud/form.html"
+    titulo = "Editar aula"
+    url_excluir = "aula_excluir"
+
+    def get_object(self, queryset=None):
+        return self.aula
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["materia"] = self.materia
+        return kwargs
+
+
+class AulaDeleteView(ProfessorDaAulaMixin, PaginaFormMixin, DeleteView):
+    template_name = "crud/confirm_delete.html"
+    titulo = "Excluir aula"
+
+    def get_object(self, queryset=None):
+        return self.aula
+
+
+class MaterialCreateView(ProfessorDaAulaMixin, PaginaFormMixin, CreateView):
+    form_class = MaterialForm
+    template_name = "crud/form.html"
+    titulo = "Anexar material"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["aula"] = self.aula
+        return kwargs
+
+
+class MaterialDeleteView(ProfessorDoMaterialMixin, PaginaFormMixin, DeleteView):
+    template_name = "crud/confirm_delete.html"
+    titulo = "Excluir material"
+
+    def get_object(self, queryset=None):
+        return self.material

@@ -32,7 +32,6 @@
             {% for curso in cursos %}
                 <article class="card curso-card">
                     <h3>{{ curso.titulo }}</h3>
-                    <p>Professor: {{ curso.professor }}</p>
 
                     <label class="curso-progresso" for="progresso-{{ forloop.counter }}">
                         {{ curso.aulas_concluidas }} de {{ curso.aulas_total }} aulas

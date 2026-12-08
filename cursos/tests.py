@@ -1,3 +1,145 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from autenticacao.models import Usuario
+from .models import Aula, Curso, Materia, Modulo
+
+
+class ProtecaoAreasCursosTests(TestCase):
+    def setUp(self):
+        self.aluno = get_user_model().objects.create_user(
+            username="aluno",
+            password="senha-segura",
+            matricula_institucional="aluno-001",
+            papel=Usuario.Papel.ALUNO,
+        )
+        self.professor = get_user_model().objects.create_user(
+            username="professor",
+            password="senha-segura",
+            matricula_institucional="professor-001",
+            papel=Usuario.Papel.PROFESSOR,
+        )
+        self.outro_professor = get_user_model().objects.create_user(
+            username="outro-professor",
+            password="senha-segura",
+            matricula_institucional="professor-002",
+            papel=Usuario.Papel.PROFESSOR,
+        )
+        self.curso = Curso.objects.create(
+            titulo="Curso de teste",
+            descricao="Descrição",
+            carga_horaria=10,
+        )
+        self.modulo = Modulo.objects.create(
+            curso=self.curso,
+            titulo="Módulo de teste",
+            ordem=1,
+        )
+        self.materia = Materia.objects.create(
+            modulo=self.modulo,
+            professor=self.professor,
+            nome="Matéria do professor",
+            ordem=1,
+        )
+        self.materia_alheia = Materia.objects.create(
+            modulo=self.modulo,
+            professor=self.outro_professor,
+            nome="Matéria alheia",
+            ordem=2,
+        )
+        self.aula = Aula.objects.create(
+            materia=self.materia,
+            titulo="Aula de teste",
+            conteudo="Conteúdo",
+            ordem=1,
+        )
+        self.aula_alheia = Aula.objects.create(
+            materia=self.materia_alheia,
+            titulo="Aula alheia",
+            conteudo="Conteúdo",
+            ordem=1,
+        )
+
+    def test_anonimo_e_redirecionado_com_next(self):
+        url = reverse("cursos:minhas_materias")
+        resposta = self.client.get(url)
+
+        self.assertRedirects(
+            resposta,
+            f"{reverse('autenticacao:login')}?next={url}",
+            fetch_redirect_response=False,
+        )
+
+    def test_aluno_na_area_do_professor_recebe_403(self):
+        self.client.force_login(self.aluno)
+
+        resposta = self.client.get(reverse("cursos:minhas_materias"))
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_professor_nao_acessa_materia_de_outro_professor(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.get(
+            reverse(
+                "cursos:materia_detalhe",
+                args=[self.materia_alheia.pk],
+            )
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_professor_so_edita_e_exclui_aula_da_propria_materia(self):
+        self.client.force_login(self.professor)
+        url_editar_propria = reverse("cursos:aula_editar", args=[self.aula.pk])
+        url_editar_alheia = reverse(
+            "cursos:aula_editar", args=[self.aula_alheia.pk]
+        )
+        url_excluir_propria = reverse("cursos:aula_excluir", args=[self.aula.pk])
+        url_excluir_alheia = reverse(
+            "cursos:aula_excluir", args=[self.aula_alheia.pk]
+        )
+
+        resposta_edicao = self.client.post(
+            url_editar_propria,
+            {"titulo": "Aula atualizada", "conteudo": "Novo conteúdo", "ordem": 1},
+        )
+        self.assertRedirects(
+            resposta_edicao,
+            reverse("cursos:materia_detalhe", args=[self.materia.pk]),
+        )
+        self.aula.refresh_from_db()
+        self.assertEqual(self.aula.titulo, "Aula atualizada")
+        self.assertEqual(self.client.get(url_editar_alheia).status_code, 403)
+        self.assertEqual(self.client.post(url_excluir_alheia).status_code, 403)
+
+        resposta_exclusao = self.client.post(url_excluir_propria)
+        self.assertRedirects(
+            resposta_exclusao,
+            reverse("cursos:materia_detalhe", args=[self.materia.pk]),
+        )
+        self.assertFalse(Aula.objects.filter(pk=self.aula.pk).exists())
+        self.assertTrue(Aula.objects.filter(pk=self.aula_alheia.pk).exists())
+
+    def test_papeis_nao_acessam_area_exclusiva_do_outro(self):
+        self.client.force_login(self.professor)
+        resposta_professor = self.client.get(
+            reverse("cursos:materia_aluno", args=[self.materia.pk])
+        )
+        self.assertEqual(resposta_professor.status_code, 403)
+
+        self.client.force_login(self.aluno)
+        resposta_aluno = self.client.get(reverse("cursos:minhas_materias"))
+        self.assertEqual(resposta_aluno.status_code, 403)
+
+    def test_aluno_logado_le_materia_e_aulas(self):
+        self.client.force_login(self.aluno)
+
+        resposta = self.client.get(
+            reverse("cursos:materia_aluno", args=[self.materia.pk])
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Matéria do professor")
+        self.assertContains(resposta, "Aula de teste")

@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description" content="Buenas é uma plataforma de cursos online que oferece uma ampla variedade de cursos em diversas áreas, permitindo que os usuários aprendam no seu próprio ritmo e aprimorem suas habilidades.">
         <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-        <title>Buenas</title>
+        <title>{% block page_title %}Buenas{% endblock page_title %}</title>
         {% block extrastyle %}
         {% endblock extrastyle %}
     </head>

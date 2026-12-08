@@ -3,7 +3,7 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from cursos.models import Curso, Material
+from cursos.models import Aula, Curso, Materia, Material
 from matriculas.models import Matricula
 
 SENHA_TESTE = "BuenasDemo2026!"
@@ -24,6 +24,7 @@ class Command(BaseCommand):
                 "last_name": "Souza",
                 "email": "ana.professora@example.com",
                 "papel": "professor",
+                "matricula_institucional": "demo-professora-ana",
             },
             {
                 "username": "professor.carlos",
@@ -31,6 +32,7 @@ class Command(BaseCommand):
                 "last_name": "Lima",
                 "email": "carlos.professor@example.com",
                 "papel": "professor",
+                "matricula_institucional": "demo-professor-carlos",
             },
             {
                 "username": "aluna.maria",
@@ -38,6 +40,7 @@ class Command(BaseCommand):
                 "last_name": "Silva",
                 "email": "maria.aluna@example.com",
                 "papel": "aluno",
+                "matricula_institucional": "demo-aluna-maria",
             },
             {
                 "username": "aluno.joao",
@@ -45,6 +48,7 @@ class Command(BaseCommand):
                 "last_name": "Santos",
                 "email": "joao.aluno@example.com",
                 "papel": "aluno",
+                "matricula_institucional": "demo-aluno-joao",
             },
             {
                 "username": "aluna.julia",
@@ -52,6 +56,7 @@ class Command(BaseCommand):
                 "last_name": "Oliveira",
                 "email": "julia.aluna@example.com",
                 "papel": "aluno",
+                "matricula_institucional": "demo-aluna-julia",
             },
         ]
 
@@ -63,7 +68,9 @@ class Command(BaseCommand):
 
             user, criado = User.objects.get_or_create(
                 username=username,
-                defaults={campo: valor for campo, valor in dados.items() if campo != "papel"},
+                defaults={
+                    campo: valor for campo, valor in dados.items() if campo != "papel"
+                },
             )
 
             if criado:
@@ -78,7 +85,7 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Professores e alunos verificados."))
 
-        # 2. Criar cursos, aulas e materiais.
+        # 2. Criar cursos, matérias, aulas e materiais.
         dados_cursos = [
             {
                 "titulo": "Programação em Python",
@@ -86,7 +93,6 @@ class Command(BaseCommand):
                 "carga_horaria": 60,
                 "turno": "T",
                 "modalidade": "E",
-                "professor": "professora.ana",
                 "modulos": [
                     {
                         "titulo": "Fundamentos de Python",
@@ -117,7 +123,6 @@ class Command(BaseCommand):
                 "carga_horaria": 80,
                 "turno": "M",
                 "modalidade": "E",
-                "professor": "professor.carlos",
                 "modulos": [
                     {
                         "titulo": "Desenvolvimento com Django",
@@ -150,7 +155,6 @@ class Command(BaseCommand):
                 "carga_horaria": 40,
                 "turno": "N",
                 "modalidade": "E",
-                "professor": "professora.ana",
                 "modulos": [
                     {
                         "titulo": "Fundamentos de HTML e CSS",
@@ -177,15 +181,11 @@ class Command(BaseCommand):
         for dados in dados_cursos:
             modulos_dados = dados.pop("modulos")
             nome = dados["titulo"]
-            professor = usuarios[dados.pop("professor")]
 
             curso, _ = Curso.objects.get_or_create(
                 titulo=nome,
-                defaults={**dados, "professor": professor},
+                defaults=dados,
             )
-            if curso.professor_id != professor.id:
-                curso.professor = professor
-                curso.save(update_fields=["professor"])
             cursos[nome] = curso
 
             for ordem_modulo, dados_modulo in enumerate(modulos_dados, start=1):
@@ -195,10 +195,28 @@ class Command(BaseCommand):
                     defaults=dados_modulo,
                 )
 
+                professor = usuarios[
+                    "professor.carlos"
+                    if "Django" in nome
+                    else "professora.ana"
+                ]
+                materia, _ = Materia.objects.get_or_create(
+                    modulo=modulo,
+                    ordem=1,
+                    defaults={
+                        "nome": modulo.titulo,
+                        "professor": professor,
+                    },
+                )
+                if materia.professor_id != professor.id:
+                    materia.professor = professor
+                    materia.save(update_fields=["professor"])
+
                 for ordem_aula, dados_aula in enumerate(aulas_dados, start=1):
                     materiais_dados = dados_aula.pop("materiais")
 
-                    aula, _ = modulo.aulas.get_or_create(
+                    aula, _ = Aula.objects.get_or_create(
+                        materia=materia,
                         ordem=ordem_aula,
                         defaults=dados_aula,
                     )

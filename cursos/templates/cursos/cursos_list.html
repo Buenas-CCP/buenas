@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block page_title %}Cursos | Buenas{% endblock page_title %}
+
 {% block content %}
     <section class="container page-shell">
         <div class="section-heading">
@@ -20,7 +22,7 @@
                         <li>{{ curso.get_modalidade_display }}</li>
                     </ul>
 
-                    <a href="{% url 'cursos:curso_detail' curso.id %}" class="btn btn-primary">Ver Detalhes</a>
+                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-primary">Ver Detalhes</a>
                 </article>
             
                 {% empty %}

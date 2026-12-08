@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
 # Create your views here.
@@ -32,7 +33,9 @@ def login_view(request):
             require_https=request.is_secure(),
         ):
             return redirect(next)
-        return redirect(settings.LOGIN_REDIRECT_URL)
+        if usuario.papel == "professor":
+            return redirect(reverse("cursos:minhas_materias"))
+        return redirect(reverse("cursos:cursos_list"))
 
     messages.error(request, "Matrícula ou senha inválidas.")
     return render(request, 'autenticacao/login.html')

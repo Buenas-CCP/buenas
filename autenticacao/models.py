@@ -3,6 +3,8 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
+def gerar_matricula_institucional() -> str:
+    pass
 class Usuario(AbstractUser):
     class Papel(models.TextChoices):
         PROFESSOR = "professor", _("Professor")
@@ -85,7 +87,8 @@ class Professor(models.Model):
     )
 
     especialidade = models.ManyToManyField(
-        "cursos.Materias",
+        "cursos.Materia",
+        related_name="professores_especialidade",
         verbose_name=_("Especialidade"),
     )
 
