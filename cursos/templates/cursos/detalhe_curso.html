@@ -18,47 +18,83 @@
             <ul class="course-meta">
                 <li>{{ curso.carga_horaria }} horas de conteúdo</li>
                 <li>{{ curso.get_turno_display }}</li>
-                <li>Professor: {{ curso.professor.get_full_name|default:curso.professor.username }}</li>
+                <li>
+                    Professor:
+                    {{ curso.professor.get_full_name|default:curso.professor.username }}
+                </li>
             </ul>
 
             <div class="course-actions">
-                <a href="#" class="btn btn-primary">Matricular-se</a>
+                {% if user.is_authenticated %}
+                    {% if user.papel == "aluno" %}
+                        {% if matriculado %}
+                            <span class="btn btn-secondary">
+                                Matriculado
+                            </span>
+                        {% else %}
+                            <form method="post" action="{% url 'cursos:matricular' curso.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">
+                                    Matricular-se
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'autenticacao:login' %}?next={{ request.path }}"
+                       class="btn btn-primary">
+                        Entrar para matricular-se
+                    </a>
+                {% endif %}
             </div>
         </article>
 
         <div class="course-content">
-                <div class="content-heading">
-                    <p class="card-label">Conteúdo</p>
-                    <h3>Módulos do curso</h3>
-                </div>
+            <div class="content-heading">
+                <p class="card-label">Conteúdo</p>
+                <h3>Módulos do curso</h3>
+            </div>
 
-                {% for modulo in curso.modulos.all %}
-                    <details class="course-module">
-                        <summary class="module-summary">
-                            <div class="module-heading">
-                                <span class="module-number">Módulo {{ modulo.ordem }}</span>
-                                <h4>{{ modulo.titulo }}</h4>
-                            </div>
-                        </summary>
+            {% for modulo in curso.modulos.all %}
+                <details class="course-module">
+                    <summary class="module-summary">
+                        <div class="module-heading">
+                            <span class="module-number">
+                                Módulo {{ modulo.ordem }}
+                            </span>
+                            <h4>{{ modulo.titulo }}</h4>
+                        </div>
+                    </summary>
 
-                        <div class="module-body">
-                            {% if modulo.descricao %}
-                                <p class="module-description">{{ modulo.descricao }}</p>
+                    <div class="module-body">
+                        {% if modulo.descricao %}
+                            <p class="module-description">
+                                {{ modulo.descricao }}
+                            </p>
+                        {% endif %}
+
+                        {% for aula in modulo.aulas.all %}
+                            {% if forloop.first %}
+                                <ol class="lesson-list">
                             {% endif %}
 
-                            {% for aula in modulo.aulas.all %}
-                                {% if forloop.first %}<ol class="lesson-list">{% endif %}
-                                    <li>{{ aula.titulo }}</li>
-                                {% if forloop.last %}</ol>{% endif %}
-                            {% empty %}
-                                <p class="module-empty">Nenhuma aula cadastrada neste módulo.</p>
-                            {% endfor %}
-                        </div>
-                    </details>
-                {% empty %}
-                    <p class="course-empty">Este curso ainda não possui módulos cadastrados.</p>
-                {% endfor %}
+                            <li>{{ aula.titulo }}</li>
+
+                            {% if forloop.last %}
+                                </ol>
+                            {% endif %}
+                        {% empty %}
+                            <p class="module-empty">
+                                Nenhuma aula cadastrada neste módulo.
+                            </p>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% empty %}
+                <p class="course-empty">
+                    Este curso ainda não possui módulos cadastrados.
+                </p>
+            {% endfor %}
         </div>
     </section>
 {% endblock content %}
-    
