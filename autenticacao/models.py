@@ -1,10 +1,14 @@
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
 def gerar_matricula_institucional() -> str:
-    pass
+    return f"BUE-{uuid.uuid4().hex.upper()}"
+
+
 class Usuario(AbstractUser):
     class Papel(models.TextChoices):
         PROFESSOR = "professor", _("Professor")
@@ -22,6 +26,7 @@ class Usuario(AbstractUser):
         max_length=50,
         unique=True
     )
+    REQUIRED_FIELDS = ["email", "matricula_institucional"]
 
     data_nascimento = models.DateField(
         _("Data de nascimento"),

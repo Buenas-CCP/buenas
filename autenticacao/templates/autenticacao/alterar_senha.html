@@ -1,5 +1,5 @@
 
-{% extends 'autenticacao/form_base.html' %}
+{% extends 'contas/form_base.html' %}
 
 {% block form_eyebrow %}Segurança{% endblock %}
 
@@ -10,15 +10,32 @@ Informe sua senha atual e escolha uma nova senha.
 {% endblock %}
 
 {% block form_fields %}
+    {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
     {% for field in form %}
-        <div class="form-group">
+        <div class="form-field{% if field.errors %} has-error{% endif %}">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
+            <div class="password-input">
+                {{ field }}
+                <button type="button"
+                    class="password-toggle"
+                    data-password-toggle="{{ field.id_for_label }}"
+                    aria-controls="{{ field.id_for_label }}"
+                    aria-pressed="false">
+                    Mostrar
+                </button>
+            </div>
             {% for error in field.errors %}
-                <small class="error">{{ error }}</small>
+                <span class="field-error" role="alert">{{ error }}</span>
             {% endfor %}
             {% if field.help_text %}
-                <small>{{ field.help_text|safe }}</small>
+                <small class="field-help">{{ field.help_text|safe }}</small>
+            {% endif %}
+            {% if field.name == "new_password2" %}
+                <span class="password-match" data-password-match aria-live="polite"></span>
             {% endif %}
         </div>
     {% endfor %}

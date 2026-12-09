@@ -6,39 +6,36 @@
     {% url 'autenticacao:cadastro' %}
 {% endblock form_action %}
 {% block form_fields %}
-    <div class="form-field">
-        <label for="id_nome">Nome</label>
-        <input type="text"
-            id="id_nome"
-            name="nome"
-            autocomplete="name"
-            autofocus
-            required>
-    </div>
-    <div class="form-field">
-        <label for="id_email">E-mail</label>
-        <input type="email" id="id_email" name="email" autocomplete="email" required>
-    </div>
-    <div class="form-field">
-        <label for="id_senha">Senha</label>
-        <input type="password"
-            id="id_senha"
-            name="senha"
-            autocomplete="new-password"
-            minlength="8"
-            required>
-    </div>
-    <fieldset class="form-field">
-        <legend>Eu sou</legend>
-        <label for="id_tipo_aluno">
-            <input type="radio" id="id_tipo_aluno" name="tipo" value="aluno" checked>
-            Aluno
-        </label>
-        <label for="id_tipo_professor">
-            <input type="radio" id="id_tipo_professor" name="tipo" value="professor">
-            Professor
-        </label>
-    </fieldset>
+    {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+    {% for field in form %}
+        <div class="form-field{% if field.errors %} has-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.name == "senha" or field.name == "confirmar_senha" %}
+                <div class="password-input">
+                    {{ field }}
+                    <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="{{ field.id_for_label }}"
+                        aria-controls="{{ field.id_for_label }}"
+                        aria-pressed="false">
+                        Mostrar
+                    </button>
+                </div>
+            {% else %}
+                {{ field }}
+            {% endif %}
+            {% for error in field.errors %}
+                <span class="field-error" role="alert">{{ error }}</span>
+            {% endfor %}
+            {% if field.name == "confirmar_senha" %}
+                <span class="password-match" data-password-match aria-live="polite"></span>
+            {% endif %}
+        </div>
+    {% endfor %}
 {% endblock form_fields %}
 {% block form_submit %}Criar conta{% endblock form_submit %}
 {% block form_footer %}

@@ -1,5 +1,5 @@
 
-{% extends 'autenticacao/form_base.html' %}
+{% extends 'contas/form_base.html' %}
 
 {% block form_eyebrow %}Acesso{% endblock form_eyebrow %}
 
@@ -16,6 +16,9 @@
 {% block form_fields %}
     <input type="hidden" name="next" value="{{ next_url }}">
 
+    {% if login_error %}
+        <p class="form-errors" role="alert">{{ login_error }}</p>
+    {% endif %}
     <div class="form-field">
         <label for="id_identificador">E-mail ou usuário</label>
         <input type="text"
@@ -28,11 +31,20 @@
 
     <div class="form-field">
         <label for="id_senha">Senha</label>
-        <input type="password"
-            id="id_senha"
-            name="senha"
-            autocomplete="current-password"
-            required>
+        <div class="password-input">
+            <input type="password"
+                id="id_senha"
+                name="senha"
+                autocomplete="current-password"
+                required>
+            <button type="button"
+                class="password-toggle"
+                data-password-toggle="id_senha"
+                aria-controls="id_senha"
+                aria-pressed="false">
+                Mostrar
+            </button>
+        </div>
     </div>
 {% endblock form_fields %}
 

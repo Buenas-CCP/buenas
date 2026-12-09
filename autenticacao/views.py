@@ -11,12 +11,13 @@ from django.views.generic import UpdateView
 
 from cursos.models import Curso
 
-from .forms import PerfilForm
+from .forms import CadastroForm, PerfilForm
 from .models import Usuario
 
 
 def login_view(request):
     next_url = request.POST.get("next") or request.GET.get("next", "")
+    login_error = None
 
     if request.method == "POST":
         identificador = request.POST.get("identificador")
@@ -39,18 +40,32 @@ def login_view(request):
 
             return redirect("autenticacao:painel")
 
-        messages.error(request, "Matrícula ou senha inválidas.")
+        login_error = "Identificador ou senha inválidos."
 
     return render(
         request,
         "autenticacao/login.html",
-        {"next_url": next_url},
+        {"next_url": next_url, "login_error": login_error},
     )
 
 
 def cadastro_view(request):
-    messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
-    return render(request, "autenticacao/cadastro.html")
+    form = CadastroForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        usuario = form.save()
+        login(
+            request,
+            usuario,
+            backend="autenticacao.backends.MatriculaBackend",
+        )
+        messages.success(
+            request,
+            "Cadastro realizado! Sua matrícula institucional é "
+            f"{usuario.matricula_institucional}.",
+        )
+        return redirect("core:home")
+
+    return render(request, "autenticacao/cadastro.html", {"form": form})
 
 
 def logout_view(request):

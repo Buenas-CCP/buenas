@@ -13,15 +13,6 @@
 {% endcomment %}
 {% block content %}
     <section class="container auth">
-        {% if messages %}
-            <div class="messages" aria-live="polite" aria-atomic="true">
-                {% for message in messages %}
-                    <p class="message message-{{ message.level_tag }}{% if message.extra_tags %} {{ message.extra_tags }}{% endif %}" role="alert">
-                        {{ message }}
-                    </p>
-                {% endfor %}
-            </div>
-        {% endif %}
         <div class="card auth-card">
             <div class="section-heading">
                 <p class="eyebrow">

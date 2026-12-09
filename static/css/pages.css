@@ -151,6 +151,67 @@
     background: var(--color-surface);
 }
 
+.password-input {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.password-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+.password-toggle {
+    flex: 0 0 auto;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid #b8c5d8;
+    border-radius: var(--radius-sm);
+    color: var(--color-primary);
+    background: var(--color-surface);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    border-color: var(--color-primary);
+}
+
+.form-errors,
+.field-error {
+    color: #a12622;
+    font-size: 0.9rem;
+}
+
+.form-errors {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #a12622;
+    background: #fff1f0;
+}
+
+.has-error input {
+    border-color: #a12622;
+}
+
+.field-help {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.password-match {
+    min-height: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.password-match.is-match {
+    color: #247a43;
+}
+
+.password-match.is-mismatch {
+    color: #a12622;
+}
+
 .form-field input:hover {
     border-color: var(--color-primary);
 }
