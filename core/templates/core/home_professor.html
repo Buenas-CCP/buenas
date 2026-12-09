@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block page_title %}Início | Buenas{% endblock page_title %}
+{% block content %}
+    <section class="container hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Área do professor</span>
+            <h1>Olá, {{ nome }}</h1>
+            <p>Gerencie seus cursos e as aulas das matérias que você leciona.</p>
+            <div class="hero-actions">
+                <a href="{% url 'cursos:curso_criar' %}" class="btn btn-primary">Novo curso</a>
+                <a href="{% url 'cursos:minhas_materias' %}" class="btn btn-secondary">Minhas matérias</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="container dashboard">
+        <div class="section-heading">
+            <p class="eyebrow">Cursos</p>
+            <h2>Cursos sob minha responsabilidade</h2>
+        </div>
+        <div class="dashboard-grid">
+            {% for curso in cursos %}
+                <article class="card curso-card">
+                    <span class="card-label">{{ curso.get_modalidade_display }}</span>
+                    <h3>{{ curso.titulo }}</h3>
+                    <p>{{ curso.total_alunos }} aluno{{ curso.total_alunos|pluralize }} matriculado{{ curso.total_alunos|pluralize }}</p>
+                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-primary">Ver curso</a>
+                    <a href="{% url 'cursos:curso_editar' curso.pk %}" class="btn btn-secondary">Editar</a>
+                </article>
+            {% empty %}
+                <p>Você ainda não possui cursos. Comece criando o primeiro.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="container dashboard">
+        <div class="section-heading">
+            <p class="eyebrow">Matérias</p>
+            <h2>Matérias que eu leciono</h2>
+        </div>
+        <div class="dashboard-grid">
+            {% for materia in materias %}
+                <article class="card">
+                    <span class="card-label">{{ materia.modulo.curso.titulo }}</span>
+                    <h3>{{ materia.nome }}</h3>
+                    <p>{{ materia.total_aulas }} aula{{ materia.total_aulas|pluralize }}</p>
+                    <a href="{% url 'cursos:materia_detalhe' materia.pk %}" class="btn btn-primary">Gerenciar aulas</a>
+                    <a href="{% url 'cursos:aula_criar' materia.pk %}" class="btn btn-secondary">Nova aula</a>
+                </article>
+            {% empty %}
+                <p>Nenhuma matéria atribuída a você ainda.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock content %}

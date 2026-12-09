@@ -1,0 +1,570 @@
+diff --git a/.gitignore b/.gitignore
+index 9cb9d4b..393a846 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -15,6 +15,7 @@ media
+ !**/migrations/__init__.py
+ !autenticacao/migrations/*.py
+ !cursos/migrations/*.py
++!core/migrations/*.py
+ 
+ .vscode/
+ 
+diff --git a/buenas/settings.py b/buenas/settings.py
+index 974bac5..5c77697 100644
+--- a/buenas/settings.py
++++ b/buenas/settings.py
+@@ -56,7 +56,6 @@ INSTALLED_APPS = [
+     'autenticacao',
+     'core',
+     'cursos',
+-    'matriculas',
+ ]
+ 
+ AUTHENTICATION_BACKENDS = [
+diff --git a/core/admin.py b/core/admin.py
+index e69de29..d062af3 100644
+--- a/core/admin.py
++++ b/core/admin.py
+@@ -0,0 +1,10 @@
++from django.contrib import admin
++
++from .models import Matricula
++
++
++@admin.register(Matricula)
++class MatriculaAdmin(admin.ModelAdmin):
++    list_display = ("aluno", "curso", "data_matricula")
++    list_filter = ("curso",)
++    search_fields = ("aluno__username", "aluno__first_name", "curso__titulo")
+diff --git a/core/management/commands/seed.py b/core/management/commands/seed.py
+index 007a991..dd3267e 100644
+--- a/core/management/commands/seed.py
++++ b/core/management/commands/seed.py
+@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
+ from django.db import transaction
+ 
+ from cursos.models import Aula, Curso, Materia, Material
+-from matriculas.models import Matricula
++from core.models import Matricula
+ 
+ SENHA_TESTE = "BuenasDemo2026!"
+ 
+@@ -249,11 +249,8 @@ class Command(BaseCommand):
+ 
+         for username, nome_curso in matriculas_demo:
+             Matricula.objects.get_or_create(
+-                usuario=usuarios[username],
++                aluno=usuarios[username],
+                 curso=cursos[nome_curso],
+-                defaults={
+-                    "matricula": f"DEMO-{username}-{nome_curso.lower().replace(' ', '-')}",
+-                },
+             )
+ 
+         self.stdout.write(self.style.SUCCESS("Matrículas verificadas."))
+diff --git a/core/templates/core/home.html b/core/templates/core/home.html
+index 2679973..db3e8d3 100644
+--- a/core/templates/core/home.html
++++ b/core/templates/core/home.html
+@@ -2,11 +2,13 @@
+ {% block content %}
+     <section class="container hero">
+         <div class="hero-copy">
+-            <span class="eyebrow">Bienvenido</span>
++            <span class="eyebrow">Bem-vindo ao Buenas</span>
+             <h1>Aprenda com foco, disciplina e motivação.</h1>
+             <p>Explore experiências educativas modernas para crescer pessoal e profissionalmente com clareza, segurança e energia.</p>
+             <div class="hero-actions">
+-                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-primary">Ver cursos</a>
++                <a href="{% url 'autenticacao:cadastro' %}" class="btn btn-primary">Criar conta</a>
++                <a href="{% url 'autenticacao:login' %}" class="btn btn-secondary">Entrar</a>
++                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-secondary">Ver cursos</a>
+             </div>
+         </div>
+     </section>
+@@ -18,12 +20,11 @@
+         <div class="dashboard-grid">
+             {% for curso in cursos %}
+                 <article class="card">
+-                    <span class="card-label">Curso</span>
+-                    <h3>{{ curso.nome }}</h3>
++                    <span class="card-label">{{ curso.get_modalidade_display }}</span>
++                    <h3>{{ curso.titulo }}</h3>
+                     <p>{{ curso.descricao|truncatewords:20 }}</p>
+-                    <p>{{ curso.carga_horaria }} horas</p>
+-                    <p>{{ curso.turno }}</p>
+-                    <a href="{% url 'cursos:cursos_list' %}" class="btn btn-secondary">Conhecer curso</a>
++                    <p>{{ curso.carga_horaria }} horas · {{ curso.get_turno_display }}</p>
++                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-secondary">Conhecer curso</a>
+                 </article>
+             {% empty %}
+                 <p>Nenhum curso disponível no momento. Volte em breve!</p>
+diff --git a/core/templates/core/home_aluno.html b/core/templates/core/home_aluno.html
+new file mode 100644
+index 0000000..e099406
+--- /dev/null
++++ b/core/templates/core/home_aluno.html
+@@ -0,0 +1,72 @@
++{% extends "base.html" %}
++{% block page_title %}Início | Buenas{% endblock page_title %}
++{% block content %}
++    <section class="container hero">
++        <div class="hero-copy">
++            <span class="eyebrow">Área do aluno</span>
++            <h1>Olá, {{ nome }}</h1>
++            <p>Continue seus estudos de onde parou ou descubra novos cursos.</p>
++            <div class="hero-actions">
++                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-primary">Explorar cursos</a>
++            </div>
++        </div>
++    </section>
++
++    <section class="container dashboard">
++        <div class="section-heading">
++            <p class="eyebrow">Meus cursos</p>
++            <h2>Cursos em andamento</h2>
++        </div>
++        <div class="dashboard-grid">
++            {% for matricula in matriculas %}
++                <article class="card curso-card">
++                    <span class="card-label">{{ matricula.curso.get_modalidade_display }}</span>
++                    <h3>{{ matricula.curso.titulo }}</h3>
++                    <p>Professor: {{ matricula.curso.professor.get_full_name|default:"A definir" }}</p>
++                    <p>Matrícula em {{ matricula.data_matricula|date:"d/m/Y" }}</p>
++                    <a href="{% url 'cursos:curso_detail' matricula.curso.pk %}" class="btn btn-primary">Abrir curso</a>
++                </article>
++            {% empty %}
++                <p>Você ainda não está matriculado em nenhum curso.</p>
++            {% endfor %}
++        </div>
++    </section>
++
++    {% if materias %}
++    <section class="container dashboard">
++        <div class="section-heading">
++            <p class="eyebrow">Estude</p>
++            <h2>Minhas matérias</h2>
++        </div>
++        <div class="dashboard-grid">
++            {% for materia in materias %}
++                <article class="card">
++                    <span class="card-label">{{ materia.modulo.curso.titulo }}</span>
++                    <h3>{{ materia.nome }}</h3>
++                    <p>{{ materia.total_aulas }} aula{{ materia.total_aulas|pluralize }}</p>
++                    <a href="{% url 'cursos:materia_aluno' materia.pk %}" class="btn btn-secondary">Ver aulas</a>
++                </article>
++            {% endfor %}
++        </div>
++    </section>
++    {% endif %}
++
++    {% if sugestoes %}
++    <section class="container dashboard">
++        <div class="section-heading">
++            <p class="eyebrow">Descubra</p>
++            <h2>Cursos para você</h2>
++        </div>
++        <div class="dashboard-grid">
++            {% for curso in sugestoes %}
++                <article class="card">
++                    <span class="card-label">{{ curso.get_modalidade_display }}</span>
++                    <h3>{{ curso.titulo }}</h3>
++                    <p>{{ curso.descricao|truncatewords:20 }}</p>
++                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-secondary">Conhecer curso</a>
++                </article>
++            {% endfor %}
++        </div>
++    </section>
++    {% endif %}
++{% endblock content %}
+diff --git a/core/templates/core/home_professor.html b/core/templates/core/home_professor.html
+new file mode 100644
+index 0000000..d367a57
+--- /dev/null
++++ b/core/templates/core/home_professor.html
+@@ -0,0 +1,55 @@
++{% extends "base.html" %}
++{% block page_title %}Início | Buenas{% endblock page_title %}
++{% block content %}
++    <section class="container hero">
++        <div class="hero-copy">
++            <span class="eyebrow">Área do professor</span>
++            <h1>Olá, {{ nome }}</h1>
++            <p>Gerencie seus cursos e as aulas das matérias que você leciona.</p>
++            <div class="hero-actions">
++                <a href="{% url 'cursos:curso_criar' %}" class="btn btn-primary">Novo curso</a>
++                <a href="{% url 'cursos:minhas_materias' %}" class="btn btn-secondary">Minhas matérias</a>
++            </div>
++        </div>
++    </section>
++
++    <section class="container dashboard">
++        <div class="section-heading">
++            <p class="eyebrow">Cursos</p>
++            <h2>Cursos sob minha responsabilidade</h2>
++        </div>
++        <div class="dashboard-grid">
++            {% for curso in cursos %}
++                <article class="card curso-card">
++                    <span class="card-label">{{ curso.get_modalidade_display }}</span>
++                    <h3>{{ curso.titulo }}</h3>
++                    <p>{{ curso.total_alunos }} aluno{{ curso.total_alunos|pluralize }} matriculado{{ curso.total_alunos|pluralize }}</p>
++                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-primary">Ver curso</a>
++                    <a href="{% url 'cursos:curso_editar' curso.pk %}" class="btn btn-secondary">Editar</a>
++                </article>
++            {% empty %}
++                <p>Você ainda não possui cursos. Comece criando o primeiro.</p>
++            {% endfor %}
++        </div>
++    </section>
++
++    <section class="container dashboard">
++        <div class="section-heading">
++            <p class="eyebrow">Matérias</p>
++            <h2>Matérias que eu leciono</h2>
++        </div>
++        <div class="dashboard-grid">
++            {% for materia in materias %}
++                <article class="card">
++                    <span class="card-label">{{ materia.modulo.curso.titulo }}</span>
++                    <h3>{{ materia.nome }}</h3>
++                    <p>{{ materia.total_aulas }} aula{{ materia.total_aulas|pluralize }}</p>
++                    <a href="{% url 'cursos:materia_detalhe' materia.pk %}" class="btn btn-primary">Gerenciar aulas</a>
++                    <a href="{% url 'cursos:aula_criar' materia.pk %}" class="btn btn-secondary">Nova aula</a>
++                </article>
++            {% empty %}
++                <p>Nenhuma matéria atribuída a você ainda.</p>
++            {% endfor %}
++        </div>
++    </section>
++{% endblock content %}
+diff --git a/core/tests.py b/core/tests.py
+index 7ce503c..81bb21b 100644
+--- a/core/tests.py
++++ b/core/tests.py
+@@ -1,3 +1,107 @@
++from django.contrib.auth import get_user_model
+ from django.test import TestCase
++from django.urls import reverse
+ 
+-# Create your tests here.
++from autenticacao.models import Usuario
++from cursos.models import Aula, Curso, Materia, Modulo
++
++from .models import Matricula
++
++
++class HomePorPapelTests(TestCase):
++    def setUp(self):
++        User = get_user_model()
++        self.professor = User.objects.create_user(
++            username="prof",
++            password="senha-segura",
++            first_name="Ana",
++            matricula_institucional="prof-001",
++            papel=Usuario.Papel.PROFESSOR,
++        )
++        self.aluno = User.objects.create_user(
++            username="aluno",
++            password="senha-segura",
++            first_name="Maria",
++            matricula_institucional="aluno-001",
++            papel=Usuario.Papel.ALUNO,
++        )
++        self.curso = Curso.objects.create(
++            titulo="Curso de Python",
++            descricao="Descrição",
++            carga_horaria=10,
++            professor=self.professor,
++        )
++        self.outro_curso = Curso.objects.create(
++            titulo="Curso de HTML",
++            descricao="Descrição",
++            carga_horaria=5,
++            professor=self.professor,
++        )
++        modulo = Modulo.objects.create(curso=self.curso, titulo="Módulo 1", ordem=1)
++        self.materia = Materia.objects.create(
++            modulo=modulo, professor=self.professor, nome="Fundamentos", ordem=1
++        )
++        Aula.objects.create(materia=self.materia, titulo="Aula 1", ordem=1)
++
++    def test_visitante_ve_home_publica_com_titulo_dos_cursos(self):
++        resposta = self.client.get(reverse("core:home"))
++
++        self.assertTemplateUsed(resposta, "core/home.html")
++        self.assertContains(resposta, "Criar conta")
++        self.assertContains(resposta, "Curso de Python")
++
++    def test_professor_ve_home_do_professor(self):
++        self.client.force_login(self.professor)
++
++        resposta = self.client.get(reverse("core:home"))
++
++        self.assertTemplateUsed(resposta, "core/home_professor.html")
++        self.assertContains(resposta, "Curso de Python")
++        self.assertContains(resposta, "Fundamentos")
++        self.assertContains(resposta, "Novo curso")
++
++    def test_professor_ve_quantidade_de_alunos_matriculados(self):
++        Matricula.objects.create(aluno=self.aluno, curso=self.curso)
++        self.client.force_login(self.professor)
++
++        resposta = self.client.get(reverse("core:home"))
++
++        self.assertContains(resposta, "1 aluno matriculado")
++
++    def test_aluno_ve_home_do_aluno_com_cursos_matriculados(self):
++        Matricula.objects.create(aluno=self.aluno, curso=self.curso)
++        self.client.force_login(self.aluno)
++
++        resposta = self.client.get(reverse("core:home"))
++
++        self.assertTemplateUsed(resposta, "core/home_aluno.html")
++        self.assertContains(resposta, "Olá, Maria")
++        self.assertContains(resposta, "Abrir curso")
++        self.assertContains(resposta, "Fundamentos")
++        # curso em que não está matriculado aparece só como sugestão
++        self.assertEqual(
++            [c.pk for c in resposta.context["sugestoes"]], [self.outro_curso.pk]
++        )
++
++    def test_aluno_sem_matricula_ve_mensagem_vazia(self):
++        self.client.force_login(self.aluno)
++
++        resposta = self.client.get(reverse("core:home"))
++
++        self.assertContains(resposta, "ainda não está matriculado")
++
++
++class MatriculaModelTests(TestCase):
++    def test_aluno_nao_se_matricula_duas_vezes_no_mesmo_curso(self):
++        from django.db import IntegrityError, transaction
++
++        aluno = get_user_model().objects.create_user(
++            username="a", password="x", matricula_institucional="a-1"
++        )
++        curso = Curso.objects.create(
++            titulo="C", descricao="d", carga_horaria=1
++        )
++        Matricula.objects.create(aluno=aluno, curso=curso)
++
++        with self.assertRaises(IntegrityError), transaction.atomic():
++            Matricula.objects.create(aluno=aluno, curso=curso)
+diff --git a/core/views.py b/core/views.py
+index 9149b68..2a1a2b4 100644
+--- a/core/views.py
++++ b/core/views.py
+@@ -1,11 +1,79 @@
++from django.db.models import Count
+ from django.shortcuts import render
+-from cursos.models import Curso
+ 
+-# Create your views here.
++from autenticacao.models import Usuario
++from cursos.models import Curso, Materia
++
++from .models import Matricula
++
+ 
+ def home(request):
+-    cursos = Curso.objects.order_by('-id')[:3]
++    """Home que muda conforme quem está acessando.
++
++    - Deslogado: vitrine com chamada para cadastro/login.
++    - Professor: seus cursos e matérias.
++    - Aluno: cursos em que está matriculado e sugestões.
++    """
++    user = request.user
++
++    if not user.is_authenticated:
++        return _home_visitante(request)
++    if user.papel == Usuario.Papel.PROFESSOR:
++        return _home_professor(request)
++    return _home_aluno(request)
++
++
++def _home_visitante(request):
++    cursos = Curso.objects.select_related("professor")[:3]
++    return render(request, "core/home.html", {"cursos": cursos})
++
++
++def _home_professor(request):
++    user = request.user
++    cursos = (
++        Curso.objects.filter(professor=user)
++        .annotate(total_alunos=Count("matriculas", distinct=True))
++        .order_by("titulo")
++    )
++    materias = (
++        Materia.objects.filter(professor=user)
++        .select_related("modulo__curso")
++        .annotate(total_aulas=Count("aulas"))
++        .order_by("modulo__curso__titulo", "modulo__ordem", "ordem")
++    )
++    return render(
++        request,
++        "core/home_professor.html",
++        {
++            "nome": user.get_full_name() or user.get_username(),
++            "cursos": cursos,
++            "materias": materias,
++        },
++    )
++
+ 
+-    return render(request, 'core/home.html', {
+-        'cursos': cursos
+-    })
++def _home_aluno(request):
++    user = request.user
++    matriculas = (
++        Matricula.objects.filter(aluno=user)
++        .select_related("curso__professor")
++        .order_by("curso__titulo")
++    )
++    ids_cursos = [m.curso_id for m in matriculas]
++    materias = (
++        Materia.objects.filter(modulo__curso_id__in=ids_cursos)
++        .select_related("modulo__curso")
++        .annotate(total_aulas=Count("aulas"))
++        .order_by("modulo__curso__titulo", "modulo__ordem", "ordem")
++    )
++    sugestoes = Curso.objects.exclude(pk__in=ids_cursos).select_related("professor")[:3]
++    return render(
++        request,
++        "core/home_aluno.html",
++        {
++            "nome": user.get_full_name() or user.get_username(),
++            "matriculas": matriculas,
++            "materias": materias,
++            "sugestoes": sugestoes,
++        },
++    )
+diff --git a/cursos/tests.py b/cursos/tests.py
+index 953ed47..c0c7db3 100644
+--- a/cursos/tests.py
++++ b/cursos/tests.py
+@@ -425,7 +425,17 @@ class ProtecaoAreasCursosTests(TestCase):
+         resposta_aluno = self.client.get(reverse("cursos:minhas_materias"))
+         self.assertEqual(resposta_aluno.status_code, 403)
+ 
++    def test_aluno_sem_matricula_nao_le_materia(self):
++        self.client.force_login(self.aluno)
++
++        resposta = self.client.get(
++            reverse("cursos:materia_aluno", args=[self.materia.pk])
++        )
++
++        self.assertEqual(resposta.status_code, 403)
++
+     def test_aluno_logado_le_materia_e_aulas(self):
++        Matricula.objects.create(aluno=self.aluno, curso=self.curso)
+         self.client.force_login(self.aluno)
+ 
+         resposta = self.client.get(
+diff --git a/cursos/views.py b/cursos/views.py
+index 4079202..b67d5b2 100644
+--- a/cursos/views.py
++++ b/cursos/views.py
+@@ -1,6 +1,7 @@
+ from django.db.models import Count
+ from django.contrib import messages
+ from django.contrib.auth.views import redirect_to_login
++from django.core.exceptions import PermissionDenied
+ from django.shortcuts import get_object_or_404, redirect
+ from django.urls import reverse
+ from django.views.decorators.http import require_POST
+@@ -158,13 +159,23 @@ class ModuloUpdateView(
+ 
+ 
+ class MateriaAlunoView(AlunoRequiredMixin, DetailView):
+-    """Aluno logado vê as aulas e os materiais de uma matéria (somente leitura)."""
++    """Aluno matriculado no curso vê as aulas e materiais da matéria (somente leitura)."""
+ 
+     model = Materia
+     template_name = "cursos/materia_aluno.html"
+     context_object_name = "materia"
+     queryset = Materia.objects.select_related("modulo__curso", "professor")
+ 
++    def get_object(self, queryset=None):
++        materia = super().get_object(queryset)
++        matriculado = Matricula.objects.filter(
++            aluno=self.request.user,
++            curso=materia.modulo.curso,
++        ).exists()
++        if not matriculado:
++            raise PermissionDenied
++        return materia
++
+     def get_context_data(self, **kwargs):
+         contexto = super().get_context_data(**kwargs)
+         contexto["aulas"] = self.object.aulas.prefetch_related("materiais")
+diff --git a/matriculas/__init__.py b/matriculas/__init__.py
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/matriculas/admin.py b/matriculas/admin.py
+deleted file mode 100644
+index e750c16..0000000
+--- a/matriculas/admin.py
++++ /dev/null
+@@ -1,6 +0,0 @@
+-from django.contrib import admin
+-
+-from matriculas.models import Matricula
+-
+-# Register your models here.
+-admin.site.register(Matricula)
+\ No newline at end of file
+diff --git a/matriculas/apps.py b/matriculas/apps.py
+deleted file mode 100644
+index 2ee343d..0000000
+--- a/matriculas/apps.py
++++ /dev/null
+@@ -1,5 +0,0 @@
+-from django.apps import AppConfig
+-
+-
+-class MatriculasConfig(AppConfig):
+-    name = 'matriculas'
+diff --git a/matriculas/migrations/__init__.py b/matriculas/migrations/__init__.py
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/matriculas/models.py b/matriculas/models.py
+deleted file mode 100644
+index 6f2a1e8..0000000
+--- a/matriculas/models.py
++++ /dev/null
+@@ -1,13 +0,0 @@
+-from django.db import models
+-
+-
+-# Create your models here.
+-class Matricula(models.Model):
+-    matricula = models.CharField(max_length=100, unique=True)
+-    usuario = models.ForeignKey('autenticacao.Usuario', on_delete=models.CASCADE)
+-    curso = models.ForeignKey('cursos.Curso', on_delete=models.CASCADE)
+-    data_matricula = models.DateTimeField(auto_now_add=True)
+-    matricula_ativa = models.BooleanField(default=True)
+-
+-    class Meta:
+-        unique_together = ('usuario', 'curso')
+diff --git a/matriculas/tests.py b/matriculas/tests.py
+deleted file mode 100644
+index 7ce503c..0000000
+--- a/matriculas/tests.py
++++ /dev/null
+@@ -1,3 +0,0 @@
+-from django.test import TestCase
+-
+-# Create your tests here.
+diff --git a/matriculas/views.py b/matriculas/views.py
+deleted file mode 100644
+index 91ea44a..0000000
+--- a/matriculas/views.py
++++ /dev/null
+@@ -1,3 +0,0 @@
+-from django.shortcuts import render
+-
+-# Create your views here.

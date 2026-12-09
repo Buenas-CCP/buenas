@@ -1,6 +1,7 @@
 from django.db.models import Count
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -158,12 +159,22 @@ class ModuloUpdateView(
 
 
 class MateriaAlunoView(AlunoRequiredMixin, DetailView):
-    """Aluno logado vê as aulas e os materiais de uma matéria (somente leitura)."""
+    """Aluno matriculado no curso vê as aulas e materiais da matéria (somente leitura)."""
 
     model = Materia
     template_name = "cursos/materia_aluno.html"
     context_object_name = "materia"
     queryset = Materia.objects.select_related("modulo__curso", "professor")
+
+    def get_object(self, queryset=None):
+        materia = super().get_object(queryset)
+        matriculado = Matricula.objects.filter(
+            aluno=self.request.user,
+            curso=materia.modulo.curso,
+        ).exists()
+        if not matriculado:
+            raise PermissionDenied
+        return materia
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)

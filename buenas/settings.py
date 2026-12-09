@@ -56,7 +56,6 @@ INSTALLED_APPS = [
     'autenticacao',
     'core',
     'cursos',
-    'matriculas',
 ]
 
 AUTHENTICATION_BACKENDS = [

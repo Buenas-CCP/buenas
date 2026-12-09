@@ -40,7 +40,6 @@ class CadastroTests(TestCase):
         get_user_model().objects.create_user(
             username="existente",
             email="existente@example.com",
-            password="SenhaForte#2036",
             matricula_institucional="BUE-EXISTENTE",
         )
 

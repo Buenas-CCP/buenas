@@ -425,7 +425,17 @@ class ProtecaoAreasCursosTests(TestCase):
         resposta_aluno = self.client.get(reverse("cursos:minhas_materias"))
         self.assertEqual(resposta_aluno.status_code, 403)
 
+    def test_aluno_sem_matricula_nao_le_materia(self):
+        self.client.force_login(self.aluno)
+
+        resposta = self.client.get(
+            reverse("cursos:materia_aluno", args=[self.materia.pk])
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+
     def test_aluno_logado_le_materia_e_aulas(self):
+        Matricula.objects.create(aluno=self.aluno, curso=self.curso)
         self.client.force_login(self.aluno)
 
         resposta = self.client.get(
