@@ -11,7 +11,7 @@ from django.views.generic import UpdateView
 
 from cursos.models import Curso
 
-from .forms import PerfilForm
+from .forms import CadastroForm, PerfilForm
 from .models import Usuario
 
 
@@ -19,12 +19,32 @@ def login_view(request):
     next_url = request.POST.get("next") or request.GET.get("next", "")
 
     if request.method == "POST":
-        identificador = request.POST.get("identificador")
+        identificador = (request.POST.get("identificador") or "").strip()
         senha = request.POST.get("senha")
-        usuario = authenticate(
-            request,
-            **{"matricula": identificador, "password": senha},
-        )
+        usuario = None
+        if identificador and senha:
+            usuario = authenticate(
+                request,
+                matricula=identificador,
+                password=senha,
+            )
+            if usuario is None:
+                usuario = authenticate(
+                    request,
+                    username=identificador,
+                    password=senha,
+                )
+            if usuario is None:
+                nomes_de_usuario = list(
+                    Usuario.objects.filter(email__iexact=identificador)
+                    .values_list("username", flat=True)[:2]
+                )
+                if len(nomes_de_usuario) == 1:
+                    usuario = authenticate(
+                        request,
+                        username=nomes_de_usuario[0],
+                        password=senha,
+                    )
 
         if usuario is not None:
             login(request, usuario)
@@ -37,9 +57,9 @@ def login_view(request):
             ):
                 return redirect(next_url)
 
-            return redirect("autenticacao:painel")
+            return redirect("core:home")
 
-        messages.error(request, "Matrícula ou senha inválidas.")
+        messages.error(request, "Identificador ou senha inválidos.")
 
     return render(
         request,
@@ -49,8 +69,22 @@ def login_view(request):
 
 
 def cadastro_view(request):
-    messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
-    return render(request, "autenticacao/cadastro.html")
+    form = CadastroForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        usuario = form.save()
+        login(
+            request,
+            usuario,
+            backend="autenticacao.backends.MatriculaBackend",
+        )
+        messages.success(
+            request,
+            "Cadastro realizado! Sua matrícula institucional é "
+            f"{usuario.matricula_institucional}.",
+        )
+        return redirect("core:home")
+
+    return render(request, "autenticacao/cadastro.html", {"form": form})
 
 
 def logout_view(request):

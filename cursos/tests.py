@@ -10,7 +10,7 @@ from autenticacao.mixins import ProfessorDonoDoCursoMixin
 from autenticacao.models import Usuario
 from core.models import Matricula
 from .forms import ModuloForm
-from .models import Aula, Curso, Materia, Modulo
+from .models import Aula, Curso, Materia, Material, Modulo
 
 
 class CursoProtegidoView(ProfessorDonoDoCursoMixin, View):
@@ -196,6 +196,17 @@ class ProtecaoAreasCursosTests(TestCase):
             reverse("cursos:curso_detail", args=[self.curso.pk]),
         )
 
+    def test_professor_exclui_curso_e_redireciona_para_catalogo(self):
+        self.client.force_login(self.professor)
+        url = reverse("cursos:curso_excluir", args=[self.curso.pk])
+
+        self.assertEqual(self.client.get(url).status_code, 200)
+        resposta = self.client.post(url)
+
+        self.assertRedirects(resposta, reverse("cursos:cursos_list"))
+        self.assertFalse(Curso.objects.filter(pk=self.curso.pk).exists())
+        self.assertFalse(Modulo.objects.filter(pk=self.modulo.pk).exists())
+
     def test_professor_nao_edita_curso_de_outro_professor(self):
         self.client.force_login(self.professor)
 
@@ -222,6 +233,20 @@ class ProtecaoAreasCursosTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "A carga horária deve ser maior que zero.")
         self.assertFalse(Curso.objects.filter(titulo="Curso inválido").exists())
+
+    def test_professor_exclui_curso_com_confirmacao_e_redirecionamento(self):
+        url = reverse("cursos:curso_excluir", args=[self.curso.pk])
+        self.client.force_login(self.professor)
+
+        resposta_confirmacao = self.client.get(url)
+        self.assertEqual(resposta_confirmacao.status_code, 200)
+        self.assertContains(resposta_confirmacao, "Tem certeza")
+
+        resposta = self.client.post(url)
+
+        self.assertRedirects(resposta, reverse("cursos:cursos_list"))
+        self.assertFalse(Curso.objects.filter(pk=self.curso.pk).exists())
+        self.assertFalse(Modulo.objects.filter(pk=self.modulo.pk).exists())
 
     def test_professor_cria_modulo_e_redireciona_ao_curso(self):
         self.client.force_login(self.professor)
@@ -263,6 +288,38 @@ class ProtecaoAreasCursosTests(TestCase):
             resposta,
             reverse("cursos:curso_detail", args=[self.curso.pk]),
         )
+
+    def test_professor_exclui_modulo_e_retorna_ao_curso(self):
+        self.client.force_login(self.professor)
+        url = reverse(
+            "cursos:modulo_excluir",
+            args=[self.curso.pk, self.modulo.pk],
+        )
+
+        resposta = self.client.post(url)
+
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        self.assertFalse(Modulo.objects.filter(pk=self.modulo.pk).exists())
+        self.assertTrue(Curso.objects.filter(pk=self.curso.pk).exists())
+
+    def test_professor_exclui_modulo_e_retorna_ao_curso(self):
+        self.client.force_login(self.professor)
+        url = reverse(
+            "cursos:modulo_excluir",
+            args=[self.curso.pk, self.modulo.pk],
+        )
+
+        resposta = self.client.post(url)
+
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        self.assertFalse(Modulo.objects.filter(pk=self.modulo.pk).exists())
+        self.assertTrue(Curso.objects.filter(pk=self.curso.pk).exists())
 
     def test_professor_nao_cria_modulo_em_curso_alheio(self):
         self.client.force_login(self.professor)
@@ -337,6 +394,26 @@ class ProtecaoAreasCursosTests(TestCase):
             "Este curso ainda não possui módulos cadastrados.",
         )
 
+    def test_professor_edita_material_da_propria_aula(self):
+        material = Material.objects.create(
+            aula=self.aula,
+            titulo="Material antigo",
+            arquivo="materiais/existente.txt",
+        )
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:material_editar", args=[material.pk]),
+            {"titulo": "Material atualizado"},
+        )
+
+        material.refresh_from_db()
+        self.assertEqual(material.titulo, "Material atualizado")
+        self.assertEqual(
+            resposta.url,
+            reverse("cursos:materia_detalhe", args=[self.materia.pk]),
+        )
+
     def test_mixin_de_curso_redireciona_anonimo_com_next(self):
         url = f"/cursos/{self.curso.pk}/editar/"
         request = RequestFactory().get(url)
@@ -381,6 +458,26 @@ class ProtecaoAreasCursosTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 403)
+
+    def test_professor_edita_material_da_propria_aula(self):
+        material = Material.objects.create(
+            aula=self.aula,
+            titulo="Material anterior",
+            arquivo="materiais/existente.txt",
+        )
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:material_editar", args=[material.pk]),
+            {"titulo": "Material atualizado"},
+        )
+
+        material.refresh_from_db()
+        self.assertEqual(material.titulo, "Material atualizado")
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:materia_detalhe", args=[self.materia.pk]),
+        )
 
     def test_professor_so_edita_e_exclui_aula_da_propria_materia(self):
         self.client.force_login(self.professor)

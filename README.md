@@ -1,205 +1,112 @@
 # Buenas Connection
 
-Plataforma de cursos online desenvolvida com Django, HTML, CSS, JavaScript e PostgreSQL. O projeto busca conectar professores e alunos em um ambiente de aprendizagem, permitindo a criação e a organização de cursos, módulos, aulas e materiais didáticos.
+Plataforma web de cursos online para professores e alunos, desenvolvida com
+Django. Professores organizam cursos, módulos, aulas e materiais didáticos;
+alunos exploram o catálogo, matriculam-se e acompanham o conteúdo dos cursos.
 
-> **Status do projeto:** este README documenta as estruturas e configurações identificadas nos arquivos compartilhados. Recursos de Inteligência Artificial, transcrição de videoaulas, RAG e pgvector são apresentados como planejados, não como funcionalidades já implementadas.
+## Funcionalidades
 
-## Sumário
-
-- [Funcionalidades e estrutura atual](#funcionalidades-e-estrutura-atual)
-- [Tecnologias](#tecnologias)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Configuração do ambiente](#configuração-do-ambiente)
-- [Banco de dados com Docker](#banco-de-dados-com-docker)
-- [Executar o projeto](#executar-o-projeto)
-- [Dados de demonstração](#dados-de-demonstração)
-- [Diagrama do banco de dados](#diagrama-do-banco-de-dados)
-- [Telas do sistema](#telas-do-sistema)
-- [Equipe](#equipe)
-
-## Funcionalidades e estrutura atual
-
-Com base nos modelos Django enviados, a estrutura de dados contempla:
-
-- Usuários com papéis de professor e aluno.
-- Cursos associados a um professor.
-- Módulos organizados dentro de cursos.
-- Aulas organizadas dentro de módulos.
-- Materiais associados às aulas.
+- Cadastro de contas de aluno e professor, login, logout, perfil e alteração de senha.
+- Login com nome de usuário, e-mail ou matrícula institucional.
+- Catálogo público de cursos e detalhes com módulos e matérias.
+- Criação, edição e exclusão de cursos e módulos pelo professor responsável.
+- Gerenciamento de aulas e materiais das matérias atribuídas ao professor.
+- Matrícula única por aluno e curso e painéis específicos por papel.
+- Autorização por papel e propriedade, com páginas de confirmação para exclusões.
+- Django Admin para administração de cursos, módulos e matérias.
 
 ## Tecnologias
 
-### Utilizadas na estrutura atual
+- Python e Django 6.1
+- SQLite para desenvolvimento local ou PostgreSQL
+- HTML, CSS e JavaScript
+- Docker Compose (opcional, para PostgreSQL)
 
-- Python
-- Django
-- HTML
-- CSS
-- JavaScript
-- PostgreSQL
-- Docker e Docker Compose
-- `python-dotenv` para leitura de variáveis de ambiente
+## Configuração local
 
-### Planejadas
+Use uma versão de Python compatível com Django 6.1.
 
-- Inteligência Artificial
-- Transcrição automática de videoaulas
-- RAG (Retrieval-Augmented Generation) para perguntas e respostas sobre o conteúdo das aulas
-- pgvector para armazenamento e busca vetorial
+1. Clone o repositório e entre na pasta:
 
-## Estrutura do projeto
+   ```bash
+   git clone https://github.com/Buenas-CCP/buenas.git
+   cd buenas
+   ```
 
-Abaixo está uma visão resumida dos aplicativos identificados nos arquivos enviados. A árvore completa pode ser atualizada conforme a organização real do repositório.
+2. Crie e ative um ambiente virtual:
 
-```text
-buenas/
-├── autenticacao/
-│   ├── models.py
-│   └── templates/
-├── core/
-│   └── models.py
-├── cursos/
-│   └── models.py
-├── templates/
-├── boas/                 # pacote de configuração do projeto (ajuste ao nome real, se diferente)
-├── manage.py
-├── requirements.txt
-├── docker-compose.yml
-└── .env.example
-```
+   Linux/macOS:
 
-### Aplicativos
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
 
-- **autenticacao:** modelo de usuário personalizado, com os papéis Professor e Aluno.
-- **cursos:** modelos de Curso, Modulo, Aula e Material.
-- **core:** aplicativo central do projeto. O `core/models.py` enviado não declara modelos próprios.
+   Windows PowerShell:
 
-## Configuração do ambiente
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-### Pré-requisitos
+3. Instale as dependências:
 
-- Python 3.10 ou compatível com as dependências do projeto
-- Git
-- Docker e Docker Compose (para executar o PostgreSQL em contêiner)
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
-### 1. Clonar o repositório
+4. Crie o arquivo local de configuração a partir do exemplo:
 
-```bash
-git clone https://github.com/Buenas-CCP/buenas.git
-cd buenas
-```
+   Linux/macOS:
 
-### 2. Criar e ativar o ambiente virtual
+   ```bash
+   cp .env.example .env
+   ```
 
-Linux:
+   Windows PowerShell:
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-Windows (PowerShell):
+   Substitua `SECRET_KEY` por uma chave local segura. O exemplo usa SQLite
+   (`USE_SQLITE=TRUE`), então o PostgreSQL não é necessário para começar.
 
-```powershell
-py -m venv venv
-.\venv\Scripts\Activate.ps1
-```
+5. Aplique as migrações e inicie o servidor:
 
-### 3. Instalar as dependências
+   ```bash
+   python manage.py migrate
+   python manage.py runserver
+   ```
 
-```bash
-pip install -r requirements.txt
-```
+   Acesse <http://127.0.0.1:8000/>.
 
-### 4. Configurar as variáveis de ambiente
+## PostgreSQL com Docker (opcional)
 
-Crie seu arquivo `.env` a partir do exemplo:
-
-```bash
-cp .env.example .env
-```
-
-Edite o `.env` e preencha os valores necessários. Exemplo de configuração para desenvolvimento local:
-
-```env
-SECRET_KEY=gere-uma-chave-local
-DEBUG=True
-ALLOWED_HOSTS=127.0.0.1,localhost
-
-POSTGRES_DB=buenas
-POSTGRES_USER=buenas
-POSTGRES_PASSWORD=defina-uma-senha-local
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-```
-
-O arquivo `.env` contém configurações locais e não deve ser enviado ao repositório. Em produção, use uma `SECRET_KEY` segura, `DEBUG=False`, hosts autorizados e credenciais próprias.
-
-## Banco de dados com Docker
-
-O `docker-compose.yml` fornecido configura um serviço PostgreSQL e um volume persistente para os dados.
-
-Com o Docker em execução, inicie o banco:
+Edite `.env` com as credenciais locais desejadas e defina `USE_SQLITE=FALSE`.
+Inicie o banco e aplique as migrações:
 
 ```bash
 docker compose up -d db
+python manage.py migrate
 ```
 
-Verifique o estado do contêiner:
-
-```bash
-docker compose ps
-```
-
-> **Atenção à porta 5432:** se já existir um PostgreSQL instalado e ativo na máquina, ele poderá ocupar essa porta e impedir a inicialização do contêiner. Nesse caso, pare o serviço local ou configure uma porta externa diferente no `docker-compose.yml` e ajuste `POSTGRES_PORT` no `.env`.
-
-Para parar o contêiner sem apagar os dados:
+Para parar o banco sem remover os dados:
 
 ```bash
 docker compose stop
 ```
 
-Para remover os contêineres e a rede:
+## Dados de demonstração e administração
+
+Para criar dados demonstrativos:
 
 ```bash
-docker compose down
-```
-
-> `docker compose down -v` também remove o volume do banco e apaga os dados persistidos. Use somente se realmente quiser reiniciar o banco do zero.
-
-## Executar o projeto
-
-Com o ambiente virtual ativado, as dependências instaladas e o PostgreSQL disponível:
-
-```bash
-python manage.py migrate
-python manage.py runserver
-```
-
-Acesse no navegador:
-
-```text
-http://127.0.0.1:8000/
-```
-
-Para criar um usuário administrador do Django:
-
-```bash
-python manage.py createsuperuser
-```
-
-## Dados de demonstração
-
-O projeto disponibiliza o comando `seed` para popular o banco com registros de demonstração. Com o ambiente configurado, execute:
-
-```bash
-python manage.py migrate
 python manage.py seed
 ```
 
-O comando foi descrito no README anterior como idempotente, podendo ser executado novamente sem duplicar os registros de demonstração.
-
-### Contas de teste
+O comando é idempotente. As contas de demonstração usam a senha
+`BuenasDemo2026!`:
 
 | Usuário | Papel |
 |---|---|
@@ -209,24 +116,40 @@ O comando foi descrito no README anterior como idempotente, podendo ser executad
 | `aluno.joao` | Aluno |
 | `aluna.julia` | Aluna |
 
-**Senha inicial das contas criadas pelo seed:** `BuenasDemo2026!`
+Essas credenciais são somente para desenvolvimento e demonstração. Não as use
+em produção.
 
-Essas contas são destinadas exclusivamente ao desenvolvimento e à demonstração. Não utilize a senha de teste em ambientes de produção.
+Para criar um superusuário:
 
-## Diagrama do banco de dados
+```bash
+python manage.py createsuperuser
+```
 
-O diagrama editável do modelo de dados está no arquivo [`docs/diagrama-banco-dados.drawio`](docs/diagrama-banco-dados.drawio). Abra-o no [diagrams.net (draw.io)](https://app.diagrams.net/) para visualizar ou editar.
+Além do e-mail, o comando solicitará uma matrícula institucional.
 
-O diagrama representa somente os modelos presentes nos arquivos enviados: `Usuario`, `Curso`, `Modulo`, `Aula` e `Material`. O `core/models.py` compartilhado não declara entidades. O modelo `Usuario` herda os campos padrão de `AbstractUser`; o diagrama destaca os campos mais relevantes e o campo personalizado `papel`.
+## Testes
 
-## Telas do sistema
+Com o ambiente configurado, execute:
 
-As capturas antigas foram retiradas desta versão porque, segundo a revisão do projeto, não representam mais o estágio atual da aplicação.
+```bash
+python manage.py test
+```
 
-Adicione aqui novas capturas feitas na versão atual do sistema. Recomenda-se salvar as imagens em `docs/screenshots/` e incorporá-las com caminhos relativos, por exemplo:
+## Documentação
 
-```markdown
-![Página inicial](docs/screenshots/pagina-inicial.png)
+- [Requisitos e casos de uso](docs/requisitos-e-casos-de-uso.md)
+- [Protótipo de telas](docs/prototipo-telas.md)
+- [Diagrama do banco de dados](docs/diagrama-banco-dados.drawio)
+
+## Estrutura principal
+
+```text
+autenticacao/   Usuários, cadastro, login, perfis e autorização
+core/           Página inicial por papel, matrículas e dados de demonstração
+cursos/         Cursos, módulos, matérias, aulas, materiais e catálogo
+docs/           Requisitos, casos de uso, protótipos e diagrama de dados
+static/         CSS e JavaScript
+templates/      Layouts e formulários compartilhados
 ```
 
 ## Equipe

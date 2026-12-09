@@ -22,6 +22,11 @@ urlpatterns = [
         name="curso_editar",
     ),
     path(
+        "professor/cursos/<int:curso_pk>/excluir/",
+        views.CursoDeleteView.as_view(),
+        name="curso_excluir",
+    ),
+    path(
         "professor/cursos/<int:curso_pk>/modulos/novo/",
         views.ModuloCreateView.as_view(),
         name="modulo_criar",
@@ -30,6 +35,11 @@ urlpatterns = [
         "professor/cursos/<int:curso_pk>/modulos/<int:modulo_pk>/editar/",
         views.ModuloUpdateView.as_view(),
         name="modulo_editar",
+    ),
+    path(
+        "professor/cursos/<int:curso_pk>/modulos/<int:modulo_pk>/excluir/",
+        views.ModuloDeleteView.as_view(),
+        name="modulo_excluir",
     ),
     path(
         "<int:curso_id>/matricular/",
@@ -45,5 +55,6 @@ urlpatterns = [
     path("professor/aulas/<int:aula_pk>/editar/", views.AulaUpdateView.as_view(), name="aula_editar"),
     path("professor/aulas/<int:aula_pk>/excluir/", views.AulaDeleteView.as_view(), name="aula_excluir"),
     path("professor/aulas/<int:aula_pk>/materiais/novo/", views.MaterialCreateView.as_view(), name="material_criar"),
+    path("professor/materiais/<int:material_pk>/editar/", views.MaterialUpdateView.as_view(), name="material_editar"),
     path("professor/materiais/<int:material_pk>/excluir/", views.MaterialDeleteView.as_view(), name="material_excluir"),
 ]

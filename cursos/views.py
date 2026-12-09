@@ -80,6 +80,11 @@ class CursoFormPageMixin:
             titulo_sessao=curso.titulo if curso else "Novo curso",
             descricao=self.descricao_form,
             url_voltar=reverse("cursos:cursos_list"),
+            url_excluir=(
+                reverse("cursos:curso_excluir", args=[curso.pk])
+                if curso and getattr(self, "object", None)
+                else None
+            ),
         )
         return contexto
 
@@ -104,6 +109,28 @@ class CursoUpdateView(ProfessorDonoDoCursoMixin, CursoFormPageMixin, UpdateView)
         return self.curso
 
 
+class CursoDeleteView(ProfessorDonoDoCursoMixin, DeleteView):
+    template_name = "crud/confirm_delete.html"
+    titulo = "Excluir curso"
+    descricao = "A exclusão também removerá os módulos e matrículas do curso."
+
+    def get_object(self, queryset=None):
+        return self.curso
+
+    def get_success_url(self):
+        return reverse("cursos:cursos_list")
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=self.curso.titulo,
+            descricao=self.descricao,
+            url_voltar=reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        return contexto
+
+
 class ModuloFormPageMixin:
     titulo = ""
     descricao_form = ""
@@ -123,6 +150,14 @@ class ModuloFormPageMixin:
             titulo_sessao=self.curso.titulo,
             descricao=self.descricao_form,
             url_voltar=reverse("cursos:curso_detail", args=[self.curso.pk]),
+            url_excluir=(
+                reverse(
+                    "cursos:modulo_excluir",
+                    args=[self.curso.pk, self.object.pk],
+                )
+                if getattr(self, "object", None)
+                else None
+            ),
         )
         return contexto
 
@@ -156,6 +191,32 @@ class ModuloUpdateView(
             pk=self.kwargs["modulo_pk"],
             curso=self.curso,
         )
+
+
+class ModuloDeleteView(ProfessorDonoDoCursoMixin, DeleteView):
+    template_name = "crud/confirm_delete.html"
+    titulo = "Excluir módulo"
+    descricao = "As matérias, aulas e materiais do módulo também serão removidos."
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(
+            Modulo,
+            pk=self.kwargs["modulo_pk"],
+            curso=self.curso,
+        )
+
+    def get_success_url(self):
+        return reverse("cursos:curso_detail", args=[self.curso.pk])
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=self.curso.titulo,
+            descricao=self.descricao,
+            url_voltar=reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        return contexto
 
 
 class MateriaAlunoView(AlunoRequiredMixin, DetailView):
@@ -285,6 +346,25 @@ class MaterialCreateView(ProfessorDaAulaMixin, PaginaFormMixin, CreateView):
     form_class = MaterialForm
     template_name = "crud/form.html"
     titulo = "Anexar material"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["aula"] = self.aula
+        return kwargs
+
+
+class MaterialUpdateView(
+    ProfessorDoMaterialMixin,
+    PaginaFormMixin,
+    UpdateView,
+):
+    form_class = MaterialForm
+    template_name = "crud/form.html"
+    titulo = "Editar material"
+    url_excluir = "material_excluir"
+
+    def get_object(self, queryset=None):
+        return self.material
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

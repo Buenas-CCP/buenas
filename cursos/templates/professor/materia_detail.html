@@ -26,6 +26,7 @@
                         {% for material in aula.materiais.all %}
                             <li>
                                 <a href="{{ material.arquivo.url }}">{{ material.titulo }}</a>
+                                <a class="btn btn-secondary" href="{% url 'cursos:material_editar' material.pk %}">Editar material</a>
                                 <a class="btn btn-secondary" href="{% url 'cursos:material_excluir' material.pk %}">Excluir material</a>
                             </li>
                         {% empty %}

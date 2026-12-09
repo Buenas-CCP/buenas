@@ -1,5 +1,5 @@
 
-{% extends 'autenticacao/form_base.html' %}
+{% extends "contas/form_base.html" %}
 
 {% block form_eyebrow %}Acesso{% endblock form_eyebrow %}
 
@@ -17,7 +17,7 @@
     <input type="hidden" name="next" value="{{ next_url }}">
 
     <div class="form-field">
-        <label for="id_identificador">E-mail ou usuário</label>
+        <label for="id_identificador">E-mail, usuário ou matrícula</label>
         <input type="text"
             id="id_identificador"
             name="identificador"

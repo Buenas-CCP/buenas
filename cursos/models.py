@@ -43,7 +43,7 @@ class Curso(models.Model):
 
 
 class Modulo(models.Model):
-    """Cadastrado pelo superusuário (admin). Pertence a um curso."""
+    """Módulo de um curso, gerenciado pelo professor responsável."""
 
     curso = models.ForeignKey(
         Curso,
