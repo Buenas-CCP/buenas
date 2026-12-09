@@ -22,8 +22,8 @@ from autenticacao.mixins import (
 )
 from core.models import Matricula
 
-from .forms import AulaForm, CursoForm, MaterialForm
-from .models import Curso, Materia
+from .forms import AulaForm, CursoForm, MaterialForm, ModuloForm
+from .models import Curso, Materia, Modulo
 
 
 # ---------------------------------------------------------------------------
@@ -101,6 +101,60 @@ class CursoUpdateView(ProfessorDonoDoCursoMixin, CursoFormPageMixin, UpdateView)
 
     def get_object(self, queryset=None):
         return self.curso
+
+
+class ModuloFormPageMixin:
+    titulo = ""
+    descricao_form = ""
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["curso"] = self.curso
+        return kwargs
+
+    def get_success_url(self):
+        return reverse("cursos:curso_detail", args=[self.curso.pk])
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=self.curso.titulo,
+            descricao=self.descricao_form,
+            url_voltar=reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        return contexto
+
+
+class ModuloCreateView(
+    ProfessorDonoDoCursoMixin,
+    ModuloFormPageMixin,
+    CreateView,
+):
+    model = Modulo
+    form_class = ModuloForm
+    template_name = "crud/form.html"
+    titulo = "Novo módulo"
+    descricao_form = "Preencha os dados para adicionar um módulo ao curso."
+
+
+class ModuloUpdateView(
+    ProfessorDonoDoCursoMixin,
+    ModuloFormPageMixin,
+    UpdateView,
+):
+    model = Modulo
+    form_class = ModuloForm
+    template_name = "crud/form.html"
+    titulo = "Editar módulo"
+    descricao_form = "Atualize os dados do módulo."
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(
+            Modulo,
+            pk=self.kwargs["modulo_pk"],
+            curso=self.curso,
+        )
 
 
 class MateriaAlunoView(AlunoRequiredMixin, DetailView):

@@ -29,6 +29,10 @@
                            class="btn btn-secondary">
                             Editar curso
                         </a>
+                        <a href="{% url 'cursos:modulo_criar' curso.pk %}"
+                           class="btn btn-primary">
+                            Adicionar módulo
+                        </a>
                     {% endif %}
                     {% if user.papel == "aluno" %}
                         {% if matriculado %}
@@ -69,6 +73,13 @@
                             <h4>{{ modulo.titulo }}</h4>
                         </div>
                     </summary>
+
+                    {% if user.is_authenticated and user.papel == "professor" and curso.professor_id == user.pk %}
+                        <a href="{% url 'cursos:modulo_editar' curso.pk modulo.pk %}"
+                           class="btn btn-secondary">
+                            Editar módulo
+                        </a>
+                    {% endif %}
 
                     <div class="module-body">
                         {% if modulo.descricao %}
