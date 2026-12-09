@@ -1,10 +1,12 @@
 from django import forms
 from django.db.models import Max
 
+from core.forms import BootstrapFormMixin
+
 from .models import Aula, Material
 
 
-class AulaForm(forms.ModelForm):
+class AulaForm(BootstrapFormMixin, forms.ModelForm):
     """Formulário do professor para criar/editar aulas de uma matéria.
 
     A matéria NÃO é um campo do formulário: a view passa a matéria
@@ -49,7 +51,7 @@ class AulaForm(forms.ModelForm):
         return ordem
 
 
-class MaterialForm(forms.ModelForm):
+class MaterialForm(BootstrapFormMixin, forms.ModelForm):
     """Formulário do professor para anexar um material (arquivo) a uma aula.
 
     Uso na view (lembre de passar request.FILES):

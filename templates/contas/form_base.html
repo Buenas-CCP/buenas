@@ -12,38 +12,42 @@
     - form_footer       : link alternativo (ex.: "Já tem conta?")
 {% endcomment %}
 {% block content %}
-    <section class="container auth">
-        <div class="card auth-card">
-            <div class="section-heading">
-                <p class="eyebrow">
+    <section class="container py-4 py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="mb-4">
+                            <span class="badge text-bg-primary mb-3">
                     {% block form_eyebrow %}
                     {% endblock form_eyebrow %}
-                </p>
-                <h1>
+                            </span>
+                            <h1 class="h2 fw-bold">
                     {% block form_title %}
                     {% endblock form_title %}
-                </h1>
-                <p>
+                            </h1>
+                            <p class="text-body-secondary mb-0">
                     {% block form_description %}
                     {% endblock form_description %}
-                </p>
+                            </p>
+                        </div>
+                        <form method="post"
+                            action="{% block form_action %}{% endblock form_action %}"
+                            class="auth-form">
+                            {% csrf_token %}
+                            {% block form_fields %}
+                            {% endblock form_fields %}
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                {% block form_submit %}Enviar{% endblock form_submit %}
+                            </button>
+                        </form>
+                        <p class="text-center text-body-secondary mt-4 mb-0">
+                            {% block form_footer %}
+                            {% endblock form_footer %}
+                        </p>
+                    </div>
+                </div>
             </div>
-            <form method="post"
-                action="{% block form_action %}{% endblock form_action %}"
-                class="auth-form"
-                novalidate>
-                {% csrf_token %}
-                {% block form_fields %}
-                {% endblock form_fields %}
-                <button type="submit" class="btn btn-primary">
-                    {% block form_submit %}Enviar{% endblock form_submit %}
-                </button>
-                <input type="hidden" name="next" value="{{ request.GET.next }}">
-            </form>
-            <p class="auth-footer">
-                {% block form_footer %}
-                {% endblock form_footer %}
-            </p>
         </div>
     </section>
 {% endblock content %}

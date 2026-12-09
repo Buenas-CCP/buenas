@@ -6,7 +6,7 @@
 {% block form_title %}Entrar na sua conta{% endblock form_title %}
 
 {% block form_description %}
-    Informe seus dados para continuar seus estudos.
+    Acesse sua conta para continuar seus estudos.
 {% endblock form_description %}
 
 {% block form_action %}
@@ -17,28 +17,30 @@
     <input type="hidden" name="next" value="{{ next_url }}">
 
     {% if login_error %}
-        <p class="form-errors" role="alert">{{ login_error }}</p>
+        <div class="alert alert-danger" role="alert">{{ login_error }}</div>
     {% endif %}
-    <div class="form-field">
-        <label for="id_identificador">E-mail ou usuário</label>
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="id_identificador">E-mail ou usuário</label>
         <input type="text"
             id="id_identificador"
             name="identificador"
+            class="form-control"
             autocomplete="username"
             autofocus
             required>
     </div>
 
-    <div class="form-field">
-        <label for="id_senha">Senha</label>
-        <div class="password-input">
+    <div class="mb-4">
+        <label class="form-label fw-semibold" for="id_senha">Senha</label>
+        <div class="input-group">
             <input type="password"
                 id="id_senha"
                 name="senha"
+                class="form-control"
                 autocomplete="current-password"
                 required>
             <button type="button"
-                class="password-toggle"
+                class="btn btn-outline-secondary"
                 data-password-toggle="id_senha"
                 aria-controls="id_senha"
                 aria-pressed="false">

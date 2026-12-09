@@ -1,11 +1,11 @@
-<header class="site-header">
-    <div class="container header-inner">
-        <a href="{% url 'core:home' %}">
-            <div class="brand">
-                <span class="brand-mark">B</span>
-                <span>Buenas</span>
-            </div>
+<header class="site-header bg-primary text-white">
+    <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+        <a class="d-inline-flex align-items-center gap-2 text-decoration-none text-white"
+            href="{% url 'core:home' %}">
+            <span class="brand-mark d-inline-flex align-items-center justify-content-center rounded-3 fw-bold"
+                aria-hidden="true">B</span>
+            <span class="fs-4 fw-bold">Buenas</span>
         </a>
-        <div class="header-meta">Educação & cultura</div>
+        <span class="small text-white-50 d-none d-sm-inline">Educação &amp; cultura</span>
     </div>
 </header>

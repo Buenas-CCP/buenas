@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.shortcuts import redirect, render
@@ -11,7 +10,7 @@ from django.views.generic import UpdateView
 
 from cursos.models import Curso
 
-from .forms import CadastroForm, PerfilForm
+from .forms import BootstrapPasswordChangeForm, CadastroForm, PerfilForm
 from .models import Usuario
 
 
@@ -131,7 +130,7 @@ class PerfilUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class AlterarSenhaView(LoginRequiredMixin, PasswordChangeView):
-    form_class = PasswordChangeForm
+    form_class = BootstrapPasswordChangeForm
     template_name = "autenticacao/alterar_senha.html"
     success_url = reverse_lazy("autenticacao:perfil")
 

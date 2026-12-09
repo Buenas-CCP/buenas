@@ -6,22 +6,22 @@
 {% block form_title %}Alterar senha{% endblock %}
 
 {% block form_description %}
-Informe sua senha atual e escolha uma nova senha.
+Informe sua senha atual e defina uma senha forte para proteger sua conta.
 {% endblock %}
 
 {% block form_fields %}
     {% if form.non_field_errors %}
-        <div class="form-errors" role="alert">
+        <div class="alert alert-danger" role="alert">
             {{ form.non_field_errors }}
         </div>
     {% endif %}
     {% for field in form %}
-        <div class="form-field{% if field.errors %} has-error{% endif %}">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            <div class="password-input">
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div class="input-group">
                 {{ field }}
                 <button type="button"
-                    class="password-toggle"
+                    class="btn btn-outline-secondary"
                     data-password-toggle="{{ field.id_for_label }}"
                     aria-controls="{{ field.id_for_label }}"
                     aria-pressed="false">
@@ -29,13 +29,13 @@ Informe sua senha atual e escolha uma nova senha.
                 </button>
             </div>
             {% for error in field.errors %}
-                <span class="field-error" role="alert">{{ error }}</span>
+                <div class="invalid-feedback d-block" role="alert">{{ error }}</div>
             {% endfor %}
             {% if field.help_text %}
-                <small class="field-help">{{ field.help_text|safe }}</small>
+                <div class="form-text">{{ field.help_text|safe }}</div>
             {% endif %}
             {% if field.name == "new_password2" %}
-                <span class="password-match" data-password-match aria-live="polite"></span>
+                <div class="form-text" data-password-match aria-live="polite"></div>
             {% endif %}
         </div>
     {% endfor %}

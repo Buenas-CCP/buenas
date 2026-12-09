@@ -33,12 +33,16 @@ Com base nos modelos Django enviados, a estrutura de dados contempla:
 
 - Python
 - Django
+- Bootstrap 5 (interface responsiva)
 - HTML
 - CSS
 - JavaScript
 - PostgreSQL
 - Docker e Docker Compose
 - `python-dotenv` para leitura de variáveis de ambiente
+
+O Bootstrap 5.3.9 é carregado pelo CDN oficial jsDelivr; a interface completa
+depende de conexão à internet para carregar a biblioteca.
 
 ### Planejadas
 

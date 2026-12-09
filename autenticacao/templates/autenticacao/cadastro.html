@@ -1,38 +1,49 @@
 {% extends "contas/form_base.html" %}
 {% block form_eyebrow %}Cadastro{% endblock form_eyebrow %}
 {% block form_title %}Crie sua conta{% endblock form_title %}
-{% block form_description %}Preencha os dados abaixo para começar.{% endblock form_description %}
+{% block form_description %}Preencha seus dados para começar a aprender com o Buenas.{% endblock form_description %}
 {% block form_action %}
     {% url 'autenticacao:cadastro' %}
 {% endblock form_action %}
 {% block form_fields %}
     {% if form.non_field_errors %}
-        <div class="form-errors" role="alert">
+        <div class="alert alert-danger" role="alert">
             {{ form.non_field_errors }}
         </div>
     {% endif %}
     {% for field in form %}
-        <div class="form-field{% if field.errors %} has-error{% endif %}">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
             {% if field.name == "senha" or field.name == "confirmar_senha" %}
-                <div class="password-input">
+                <div class="input-group">
                     {{ field }}
                     <button type="button"
-                        class="password-toggle"
+                        class="btn btn-outline-secondary"
                         data-password-toggle="{{ field.id_for_label }}"
                         aria-controls="{{ field.id_for_label }}"
                         aria-pressed="false">
                         Mostrar
                     </button>
                 </div>
+            {% elif field.name == "papel" %}
+                <div class="d-flex flex-wrap gap-3">
+                    {% for choice in field %}
+                        <div class="form-check">
+                            {{ choice.tag }}
+                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                {{ choice.choice_label }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
             {% else %}
                 {{ field }}
             {% endif %}
             {% for error in field.errors %}
-                <span class="field-error" role="alert">{{ error }}</span>
+                <div class="invalid-feedback d-block" role="alert">{{ error }}</div>
             {% endfor %}
             {% if field.name == "confirmar_senha" %}
-                <span class="password-match" data-password-match aria-live="polite"></span>
+                <div class="form-text" data-password-match aria-live="polite"></div>
             {% endif %}
         </div>
     {% endfor %}

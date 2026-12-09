@@ -1,17 +1,20 @@
 from django import forms
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+
+from core.forms import BootstrapFormMixin
 
 from .models import Usuario, gerar_matricula_institucional
 
 
-class PerfilForm(forms.ModelForm):
+class PerfilForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Usuario
         fields = ('first_name', 'last_name', 'email')
 
 
-class CadastroForm(forms.ModelForm):
+class CadastroForm(BootstrapFormMixin, forms.ModelForm):
     nome = forms.CharField(
         label="Nome",
         max_length=150,
@@ -94,3 +97,7 @@ class CadastroForm(forms.ModelForm):
             usuario.save()
             self.save_m2m()
         return usuario
+
+
+class BootstrapPasswordChangeForm(BootstrapFormMixin, PasswordChangeForm):
+    pass

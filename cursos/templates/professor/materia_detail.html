@@ -3,38 +3,64 @@
 {% block page_title %}{{ materia.nome }} | Buenas{% endblock page_title %}
 
 {% block content %}
-    <section class="container page-shell">
-        <div class="section-heading">
-            <p class="eyebrow">{{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}</p>
-            <h1>{{ materia.nome }}</h1>
-            {% if materia.descricao %}<p>{{ materia.descricao }}</p>{% endif %}
+    <section class="container py-4 py-lg-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'cursos:minhas_materias' %}">Minhas matérias</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ materia.nome }}</li>
+            </ol>
+        </nav>
+        <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+            <div>
+                <p class="text-body-secondary mb-1">{{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}</p>
+                <h1 class="display-6 fw-bold mb-2">{{ materia.nome }}</h1>
+                {% if materia.descricao %}<p class="text-body-secondary mb-0">{{ materia.descricao }}</p>{% endif %}
+            </div>
             <a class="btn btn-primary" href="{% url 'cursos:aula_criar' materia.pk %}">Adicionar aula</a>
-        </div>
+        </header>
 
-        <div class="course-content">
+        <div class="d-grid gap-3">
             {% for aula in aulas %}
-                <article class="course-card">
-                    <h2>{{ aula.ordem }}. {{ aula.titulo }}</h2>
-                    <div>{{ aula.conteudo|linebreaks }}</div>
-                    <div class="course-actions">
-                        <a class="btn btn-secondary" href="{% url 'cursos:aula_editar' aula.pk %}">Editar aula</a>
-                        <a class="btn btn-secondary" href="{% url 'cursos:aula_excluir' aula.pk %}">Excluir aula</a>
-                        <a class="btn btn-primary" href="{% url 'cursos:material_criar' aula.pk %}">Anexar material</a>
+                <article class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
+                            <div>
+                                <span class="badge text-bg-secondary mb-2">Aula {{ aula.ordem }}</span>
+                                <h2 class="h4 fw-bold mb-0">{{ aula.titulo }}</h2>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 align-self-start">
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'cursos:aula_editar' aula.pk %}">
+                                    Editar
+                                </a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'cursos:aula_excluir' aula.pk %}">
+                                    Excluir
+                                </a>
+                                <a class="btn btn-sm btn-primary" href="{% url 'cursos:material_criar' aula.pk %}">
+                                    Anexar material
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mb-4">{{ aula.conteudo|linebreaks }}</div>
+                        <h3 class="h6 fw-bold">Materiais</h3>
+                        <div class="list-group list-group-flush">
+                            {% for material in aula.materiais.all %}
+                                <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3">
+                                    <a href="{{ material.arquivo.url }}">{{ material.titulo }}</a>
+                                    <a class="btn btn-sm btn-outline-danger"
+                                        href="{% url 'cursos:material_excluir' material.pk %}">
+                                        Excluir
+                                    </a>
+                                </div>
+                            {% empty %}
+                                <p class="text-body-secondary mb-0">Nenhum material anexado.</p>
+                            {% endfor %}
+                        </div>
                     </div>
-
-                    <ul class="lesson-list">
-                        {% for material in aula.materiais.all %}
-                            <li>
-                                <a href="{{ material.arquivo.url }}">{{ material.titulo }}</a>
-                                <a class="btn btn-secondary" href="{% url 'cursos:material_excluir' material.pk %}">Excluir material</a>
-                            </li>
-                        {% empty %}
-                            <li>Nenhum material anexado.</li>
-                        {% endfor %}
-                    </ul>
                 </article>
             {% empty %}
-                <p class="course-empty">Nenhuma aula cadastrada nesta matéria.</p>
+                <div class="alert alert-info mb-0">Nenhuma aula cadastrada nesta matéria.</div>
             {% endfor %}
         </div>
     </section>

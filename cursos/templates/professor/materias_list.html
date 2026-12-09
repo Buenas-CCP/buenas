@@ -3,26 +3,43 @@
 {% block page_title %}Minhas matérias | Buenas{% endblock page_title %}
 
 {% block content %}
-    <section class="container page-shell">
-        <div class="section-heading">
-            <p class="eyebrow">Área do professor</p>
-            <h1>Minhas matérias</h1>
-        </div>
+    <section class="container py-4 py-lg-5">
+        <header class="mb-4">
+            <p class="text-uppercase text-primary fw-semibold small mb-1">Área do professor</p>
+            <h1 class="display-6 fw-bold mb-2">Minhas matérias</h1>
+            <p class="text-body-secondary mb-0">Acesse aulas, materiais e ferramentas de gerenciamento.</p>
+        </header>
 
-        <div class="courses-grid">
+        <div class="row g-4">
             {% for materia in materias %}
-                <article class="course-card">
-                    <span class="badge">{{ materia.modulo.curso.titulo }}</span>
-                    <h2>{{ materia.nome }}</h2>
-                    <p>{{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}</p>
-                    <p>{{ materia.total_aulas }} aula{{ materia.total_aulas|pluralize:"s" }}</p>
-                    <div class="course-actions">
-                        <a class="btn btn-primary" href="{% url 'cursos:materia_detalhe' materia.pk %}">Gerenciar aulas</a>
-                        <a class="btn btn-secondary" href="{% url 'cursos:aula_criar' materia.pk %}">Adicionar aula</a>
-                    </div>
-                </article>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="card h-100 border-0 shadow-sm">
+                        <div class="card-body d-flex flex-column p-4">
+                            <span class="badge bg-primary-subtle text-primary-emphasis align-self-start mb-3">
+                                {{ materia.modulo.curso.titulo }}
+                            </span>
+                            <h2 class="h5 fw-bold">{{ materia.nome }}</h2>
+                            <p class="text-body-secondary small">
+                                {{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}
+                            </p>
+                            <p class="small text-body-secondary mt-auto">
+                                {{ materia.total_aulas }} aula{{ materia.total_aulas|pluralize:"s" }}
+                            </p>
+                            <div class="d-grid gap-2">
+                                <a class="btn btn-primary" href="{% url 'cursos:materia_detalhe' materia.pk %}">
+                                    Gerenciar aulas
+                                </a>
+                                <a class="btn btn-outline-secondary" href="{% url 'cursos:aula_criar' materia.pk %}">
+                                    Adicionar aula
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
             {% empty %}
-                <p class="course-empty">Você ainda não tem matérias atribuídas.</p>
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">Você ainda não tem matérias atribuídas.</div>
+                </div>
             {% endfor %}
         </div>
     </section>

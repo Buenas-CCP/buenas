@@ -1,33 +1,59 @@
 {% extends "base.html" %}
 {% block content %}
-    <section class="container hero">
-        <div class="hero-copy">
-            <span class="eyebrow">Bienvenido</span>
-            <h1>Aprenda com foco, disciplina e motivação.</h1>
-            <p>Explore experiências educativas modernas para crescer pessoal e profissionalmente com clareza, segurança e energia.</p>
-            <div class="hero-actions">
-                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-primary">Ver cursos</a>
+    <div class="container py-4 py-lg-5">
+        <section class="hero-panel rounded-4 p-4 p-md-5 mb-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="badge text-bg-light text-primary mb-3">Aprenda no seu ritmo</span>
+                    <h1 class="display-5 fw-bold mb-3">Conhecimento para abrir novos caminhos.</h1>
+                    <p class="lead mb-4">
+                        Encontre cursos, acompanhe suas aulas e desenvolva habilidades
+                        com uma experiência de aprendizagem simples e organizada.
+                    </p>
+                    <a href="{% url 'cursos:cursos_list' %}" class="btn btn-light btn-lg">
+                        Explorar cursos
+                    </a>
+                </div>
             </div>
-        </div>
-    </section>
-    <section class="container dashboard">
-        <div class="section-heading">
-            <p class="eyebrow">Explore</p>
-            <h2>Cursos em destaque</h2>
-        </div>
-        <div class="dashboard-grid">
-            {% for curso in cursos %}
-                <article class="card">
-                    <span class="card-label">Curso</span>
-                    <h3>{{ curso.nome }}</h3>
-                    <p>{{ curso.descricao|truncatewords:20 }}</p>
-                    <p>{{ curso.carga_horaria }} horas</p>
-                    <p>{{ curso.turno }}</p>
-                    <a href="{% url 'cursos:cursos_list' %}" class="btn btn-secondary">Conhecer curso</a>
-                </article>
-            {% empty %}
-                <p>Nenhum curso disponível no momento. Volte em breve!</p>
-            {% endfor %}
-        </div>
-    </section>
+        </section>
+
+        <section aria-labelledby="featured-courses-heading">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3 mb-4">
+                <div>
+                    <p class="text-uppercase text-primary fw-semibold small mb-1">Descubra</p>
+                    <h2 class="h3 fw-bold mb-0" id="featured-courses-heading">Cursos em destaque</h2>
+                </div>
+                <a class="link-primary fw-semibold" href="{% url 'cursos:cursos_list' %}">
+                    Ver todos os cursos
+                </a>
+            </div>
+            <div class="row g-4">
+                {% for curso in cursos %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="card h-100 border-0 shadow-sm">
+                            <div class="card-body d-flex flex-column p-4">
+                                <span class="badge bg-primary-subtle text-primary-emphasis align-self-start mb-3">Curso</span>
+                                <h3 class="h5 card-title fw-bold">{{ curso.nome }}</h3>
+                                <p class="card-text text-body-secondary flex-grow-1">
+                                    {{ curso.descricao|truncatewords:20 }}
+                                </p>
+                                <div class="small text-body-secondary mb-3">
+                                    {{ curso.carga_horaria }} horas · {{ curso.turno }}
+                                </div>
+                                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-outline-primary">
+                                    Conhecer curso
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info mb-0">
+                            Nenhum curso disponível no momento. Volte em breve!
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
 {% endblock content %}

@@ -4,11 +4,6 @@ document.addEventListener("click", function (event) {
         return;
     }
 
-    if (target.classList.contains("message-close")) {
-        target.closest(".message").remove();
-        return;
-    }
-
     if (target.matches("[data-password-toggle]")) {
         const input = document.getElementById(
             target.getAttribute("data-password-toggle"),
@@ -44,7 +39,7 @@ document.addEventListener("input", function (event) {
 
     if (!confirmation.value) {
         status.textContent = "";
-        status.classList.remove("is-match", "is-mismatch");
+        status.classList.remove("text-success", "text-danger");
         return;
     }
 
@@ -52,6 +47,6 @@ document.addEventListener("input", function (event) {
     status.textContent = matches
         ? "As senhas coincidem."
         : "As senhas não coincidem.";
-    status.classList.toggle("is-match", matches);
-    status.classList.toggle("is-mismatch", !matches);
+    status.classList.toggle("text-success", matches);
+    status.classList.toggle("text-danger", !matches);
 });
