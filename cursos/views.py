@@ -1,5 +1,9 @@
 from django.db.models import Count
+from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -15,6 +19,7 @@ from autenticacao.mixins import (
     ProfessorDoMaterialMixin,
     ProfessorRequiredMixin,
 )
+from core.models import Matricula
 
 from .forms import AulaForm, MaterialForm
 from .models import Curso, Materia
@@ -28,12 +33,30 @@ class ListCursosView(ListView):
     template_name = "cursos/cursos_list.html"
     context_object_name = "cursos"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["eh_professor"] = (
+            self.request.user.is_authenticated
+            and self.request.user.papel == "professor"
+        )
+        return context
+
 
 class DetailCursosView(DetailView):
     model = Curso
     template_name = "cursos/detalhe_curso.html"
     context_object_name = "curso"
     queryset = Curso.objects.prefetch_related("modulos__materias__professor")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context["matriculado"] = (
+            user.is_authenticated
+            and user.papel == "aluno"
+            and Matricula.objects.filter(aluno=user, curso=self.object).exists()
+        )
+        return context
 
 
 class MateriaAlunoView(AlunoRequiredMixin, DetailView):
@@ -166,3 +189,30 @@ class MaterialDeleteView(ProfessorDoMaterialMixin, PaginaFormMixin, DeleteView):
 
     def get_object(self, queryset=None):
         return self.material
+
+
+@require_POST
+def matricular_curso_view(request, curso_id):
+    curso = get_object_or_404(Curso, pk=curso_id)
+    url_curso = reverse("cursos:curso_detail", args=[curso.pk])
+
+    if not request.user.is_authenticated:
+        return redirect_to_login(
+            url_curso,
+            login_url=reverse("autenticacao:login"),
+        )
+
+    if request.user.papel != "aluno":
+        messages.error(request, "Apenas alunos podem se matricular.")
+        return redirect(url_curso)
+
+    _, criada = Matricula.objects.get_or_create(
+        aluno=request.user,
+        curso=curso,
+    )
+    if criada:
+        messages.success(request, "Matrícula realizada com sucesso!")
+    else:
+        messages.info(request, "Você já está matriculado neste curso.")
+
+    return redirect(url_curso)

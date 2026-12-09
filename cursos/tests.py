@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from autenticacao.models import Usuario
+from core.models import Matricula
 from .models import Aula, Curso, Materia, Modulo
 
 
@@ -143,3 +144,47 @@ class ProtecaoAreasCursosTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Matéria do professor")
         self.assertContains(resposta, "Aula de teste")
+
+    def test_aluno_pode_matricular_se_uma_vez(self):
+        self.client.force_login(self.aluno)
+        url_matricula = reverse("cursos:matricular", args=[self.curso.pk])
+        url_curso = reverse("cursos:curso_detail", args=[self.curso.pk])
+
+        resposta = self.client.post(url_matricula)
+
+        self.assertRedirects(resposta, url_curso)
+        self.assertEqual(
+            Matricula.objects.filter(aluno=self.aluno, curso=self.curso).count(),
+            1,
+        )
+        self.assertContains(self.client.get(url_curso), "Matriculado")
+
+        self.client.post(url_matricula)
+        self.assertEqual(
+            Matricula.objects.filter(aluno=self.aluno, curso=self.curso).count(),
+            1,
+        )
+
+    def test_apenas_alunos_podem_se_matricular(self):
+        self.client.force_login(self.professor)
+        url_matricula = reverse("cursos:matricular", args=[self.curso.pk])
+
+        resposta = self.client.post(url_matricula)
+
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        self.assertFalse(
+            Matricula.objects.filter(
+                aluno=self.professor,
+                curso=self.curso,
+            ).exists()
+        )
+
+    def test_matricula_rejeita_metodo_get(self):
+        url_matricula = reverse("cursos:matricular", args=[self.curso.pk])
+
+        resposta = self.client.get(url_matricula)
+
+        self.assertEqual(resposta.status_code, 405)

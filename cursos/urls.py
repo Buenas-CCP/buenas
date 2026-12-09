@@ -11,6 +11,11 @@ urlpatterns = [
     # Catálogo (público)             -> /cursos/
     path("", views.ListCursosView.as_view(), name="cursos_list"),
     path("<int:pk>/", views.DetailCursosView.as_view(), name="curso_detail"),
+    path(
+        "<int:curso_id>/matricular/",
+        views.matricular_curso_view,
+        name="matricular",
+    ),
     # Aluno (somente leitura)        -> /cursos/materias/<pk>/
     path("materias/<int:pk>/", views.MateriaAlunoView.as_view(), name="materia_aluno"),
     # Professor                      -> /cursos/professor/...

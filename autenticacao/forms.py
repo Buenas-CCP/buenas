@@ -1,24 +1,8 @@
 from django import forms
+from .models import Usuario
 
 
-class LoginForm(forms.Form):
-    identificador = forms.CharField(
-        label="E-mail ou usuário",
-        widget=forms.TextInput(
-            attrs={
-                "autocomplete": "username",
-                "autofocus": True,
-                "class": "form-control",
-            }
-        ),
-    )
-
-    senha = forms.CharField(
-        label="Senha",
-        widget=forms.PasswordInput(
-            attrs={
-                "autocomplete": "current-password",
-                "class": "form-control",
-            }
-        ),
-    )
+class PerfilForm(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = ('first_name', 'last_name', 'email')
