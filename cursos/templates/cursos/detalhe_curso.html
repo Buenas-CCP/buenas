@@ -1,5 +1,6 @@
-```django
 {% extends "base.html" %}
+
+{% block page_title %}{{ curso.titulo }} | Buenas{% endblock page_title %}
 
 {% block content %}
     <section class="container page-shell">
@@ -19,10 +20,6 @@
             <ul class="course-meta">
                 <li>{{ curso.carga_horaria }} horas de conteúdo</li>
                 <li>{{ curso.get_turno_display }}</li>
-                <li>
-                    Professor:
-                    {{ curso.professor.get_full_name|default:curso.professor.username }}
-                </li>
             </ul>
 
             <div class="course-actions">
@@ -74,27 +71,34 @@
                             </p>
                         {% endif %}
 
-                        {% for aula in modulo.aulas.all %}
-                            {% if forloop.first %}
-                                <ol class="lesson-list">
-                            {% endif %}
-
-                            <li>{{ aula.titulo }}</li>
-
-                            {% if forloop.last %}
-                                </ol>
-                            {% endif %}
+                        {% for materia in modulo.materias.all %}
+                            <article class="course-card">
+                                <h5>{{ materia.nome }}</h5>
+                                {% if materia.descricao %}
+                                    <p>{{ materia.descricao }}</p>
+                                {% endif %}
+                                <p>
+                                    Professor:
+                                    {% if materia.professor %}
+                                        {{ materia.professor.get_full_name|default:materia.professor.username }}
+                                    {% else %}
+                                        A definir
+                                    {% endif %}
+                                </p>
+                                <a class="btn btn-primary"
+                                   href="{% url 'cursos:materia_aluno' materia.pk %}">
+                                    Ver matéria
+                                </a>
+                            </article>
                         {% empty %}
                             <p class="module-empty">
-                                Nenhuma aula cadastrada neste módulo.
+                                Nenhuma matéria cadastrada neste módulo.
                             </p>
                         {% endfor %}
                     </div>
                 </details>
             {% empty %}
-                <p class="course-empty">
-                    Este curso ainda não possui módulos cadastrados.
-                </p>
+                <p class="course-empty">Este curso ainda não possui módulos cadastrados.</p>
             {% endfor %}
         </div>
     </section>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ materia.nome }} | Buenas{% endblock page_title %}
+
+{% block content %}
+    <section class="container page-shell">
+        <div class="section-heading">
+            <p class="eyebrow">{{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}</p>
+            <h1>{{ materia.nome }}</h1>
+            {% if materia.descricao %}<p>{{ materia.descricao }}</p>{% endif %}
+            <a class="btn btn-primary" href="{% url 'cursos:aula_criar' materia.pk %}">Adicionar aula</a>
+        </div>
+
+        <div class="course-content">
+            {% for aula in aulas %}
+                <article class="course-card">
+                    <h2>{{ aula.ordem }}. {{ aula.titulo }}</h2>
+                    <div>{{ aula.conteudo|linebreaks }}</div>
+                    <div class="course-actions">
+                        <a class="btn btn-secondary" href="{% url 'cursos:aula_editar' aula.pk %}">Editar aula</a>
+                        <a class="btn btn-secondary" href="{% url 'cursos:aula_excluir' aula.pk %}">Excluir aula</a>
+                        <a class="btn btn-primary" href="{% url 'cursos:material_criar' aula.pk %}">Anexar material</a>
+                    </div>
+
+                    <ul class="lesson-list">
+                        {% for material in aula.materiais.all %}
+                            <li>
+                                <a href="{{ material.arquivo.url }}">{{ material.titulo }}</a>
+                                <a class="btn btn-secondary" href="{% url 'cursos:material_excluir' material.pk %}">Excluir material</a>
+                            </li>
+                        {% empty %}
+                            <li>Nenhum material anexado.</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            {% empty %}
+                <p class="course-empty">Nenhuma aula cadastrada nesta matéria.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock content %}
