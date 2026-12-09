@@ -11,7 +11,7 @@ from django.views.generic import UpdateView
 
 from cursos.models import Curso
 
-from .forms import PerfilForm
+from .forms import CadastroForm, PerfilForm
 from .models import Usuario
 
 
@@ -49,8 +49,22 @@ def login_view(request):
 
 
 def cadastro_view(request):
-    messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
-    return render(request, "autenticacao/cadastro.html")
+    form = CadastroForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        usuario = form.save()
+        login(
+            request,
+            usuario,
+            backend="autenticacao.backends.MatriculaBackend",
+        )
+        messages.success(
+            request,
+            "Cadastro realizado! Sua matrícula institucional é "
+            f"{usuario.matricula_institucional}.",
+        )
+        return redirect("autenticacao:painel")
+
+    return render(request, "autenticacao/cadastro.html", {"form": form})
 
 
 def logout_view(request):

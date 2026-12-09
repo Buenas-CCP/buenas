@@ -1,10 +1,14 @@
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
 def gerar_matricula_institucional() -> str:
-    pass
+    return f"BUE-{uuid.uuid4().hex.upper()}"
+
+
 class Usuario(AbstractUser):
     class Papel(models.TextChoices):
         PROFESSOR = "professor", _("Professor")
@@ -127,4 +131,3 @@ class Aluno(models.Model):
 
     def __str__(self):
         return self.usuario.get_full_name()
-
