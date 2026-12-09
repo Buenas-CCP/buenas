@@ -11,9 +11,9 @@
 
         {% if eh_professor %}
             <div class="section-actions">
-                <span class="btn btn-primary">
+                <a class="btn btn-primary" href="{% url 'cursos:curso_criar' %}">
                     Novo curso
-                </span>
+                </a>
             </div>
         {% endif %}
 
@@ -39,6 +39,12 @@
                        class="btn btn-primary">
                         Ver Detalhes
                     </a>
+                    {% if eh_professor and curso.professor_id == user.pk %}
+                        <a href="{% url 'cursos:curso_editar' curso.pk %}"
+                           class="btn btn-secondary">
+                            Editar curso
+                        </a>
+                    {% endif %}
                 </article>
             {% empty %}
                 <p>Nenhum curso disponível.</p>

@@ -24,6 +24,12 @@
 
             <div class="course-actions">
                 {% if user.is_authenticated %}
+                    {% if user.papel == "professor" and curso.professor_id == user.pk %}
+                        <a href="{% url 'cursos:curso_editar' curso.pk %}"
+                           class="btn btn-secondary">
+                            Editar curso
+                        </a>
+                    {% endif %}
                     {% if user.papel == "aluno" %}
                         {% if matriculado %}
                             <span class="btn btn-secondary">

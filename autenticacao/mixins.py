@@ -38,7 +38,7 @@ class AlunoRequiredMixin(PapelRequiredMixin):
 
 
 class ProfessorDonoDoCursoMixin(ProfessorRequiredMixin):
-    """Restringe a view ao professor com matéria atribuída no curso.
+    """Restringe a view ao professor responsável pelo curso.
 
     Use em views cuja URL recebe ``<int:curso_pk>``. O curso carregado fica
     disponível em ``self.curso``. Deve vir antes da view base na herança.
@@ -53,9 +53,7 @@ class ProfessorDonoDoCursoMixin(ProfessorRequiredMixin):
             and getattr(request.user, "papel", None) == self.papel_requerido
         ):
             self.curso = self.get_curso()
-            if not self.curso.modulos.filter(
-                materias__professor_id=request.user.pk
-            ).exists():
+            if self.curso.professor_id != request.user.pk:
                 raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 

@@ -41,6 +41,7 @@ class ProtecaoAreasCursosTests(TestCase):
             titulo="Curso de teste",
             descricao="Descrição",
             carga_horaria=10,
+            professor=self.professor,
         )
         self.modulo = Modulo.objects.create(
             curso=self.curso,
@@ -75,6 +76,13 @@ class ProtecaoAreasCursosTests(TestCase):
             titulo="Outro curso",
             descricao="Descrição",
             carga_horaria=10,
+            professor=self.outro_professor,
+        )
+        self.curso_sem_materias = Curso.objects.create(
+            titulo="Curso sem matérias",
+            descricao="Descrição",
+            carga_horaria=5,
+            professor=self.professor,
         )
         modulo_alheio = Modulo.objects.create(
             curso=self.curso_alheio,
@@ -99,7 +107,7 @@ class ProtecaoAreasCursosTests(TestCase):
             fetch_redirect_response=False,
         )
 
-    def test_professor_acessa_curso_com_materia_atribuida(self):
+    def test_professor_acessa_proprio_curso(self):
         request = RequestFactory().get(f"/cursos/{self.curso.pk}/editar/")
         request.user = self.professor
 
@@ -111,7 +119,14 @@ class ProtecaoAreasCursosTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.content.decode(), str(self.curso.pk))
 
-    def test_professor_nao_acessa_curso_sem_materia_atribuida(self):
+    def test_painel_lista_curso_proprio_sem_materias(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.get(reverse("autenticacao:painel"))
+
+        self.assertContains(resposta, self.curso_sem_materias.titulo)
+
+    def test_professor_nao_acessa_curso_de_outro_professor(self):
         request = RequestFactory().get(
             f"/cursos/{self.curso_alheio.pk}/editar/"
         )
@@ -122,6 +137,90 @@ class ProtecaoAreasCursosTests(TestCase):
                 request,
                 curso_pk=self.curso_alheio.pk,
             )
+
+    def test_professor_cria_curso_com_propriedade_e_redireciona(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:curso_criar"),
+            {
+                "titulo": "Novo curso",
+                "descricao": "Descrição do novo curso",
+                "turno": Curso.Turno.MATUTINO,
+                "modalidade": Curso.Modalidade.EAD,
+                "carga_horaria": 20,
+            },
+        )
+
+        curso = Curso.objects.get(titulo="Novo curso")
+        self.assertEqual(curso.professor, self.professor)
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[curso.pk]),
+        )
+
+    def test_usuario_anonimo_e_aluno_nao_criam_cursos(self):
+        url = reverse("cursos:curso_criar")
+
+        resposta_anonimo = self.client.get(url)
+        self.assertRedirects(
+            resposta_anonimo,
+            f"{reverse('autenticacao:login')}?next={url}",
+            fetch_redirect_response=False,
+        )
+
+        self.client.force_login(self.aluno)
+        resposta_aluno = self.client.get(url)
+        self.assertEqual(resposta_aluno.status_code, 403)
+
+    def test_professor_edita_proprio_curso(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:curso_editar", args=[self.curso.pk]),
+            {
+                "titulo": "Curso atualizado",
+                "descricao": "Nova descrição",
+                "turno": Curso.Turno.NOTURNO,
+                "modalidade": Curso.Modalidade.HIBRIDO,
+                "carga_horaria": 30,
+            },
+        )
+
+        self.curso.refresh_from_db()
+        self.assertEqual(self.curso.titulo, "Curso atualizado")
+        self.assertEqual(self.curso.professor, self.professor)
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+
+    def test_professor_nao_edita_curso_de_outro_professor(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.get(
+            reverse("cursos:curso_editar", args=[self.curso_alheio.pk])
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_carga_horaria_invalida_exibe_erro_no_formulario(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:curso_criar"),
+            {
+                "titulo": "Curso inválido",
+                "descricao": "Descrição",
+                "turno": Curso.Turno.MATUTINO,
+                "modalidade": Curso.Modalidade.EAD,
+                "carga_horaria": 0,
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "A carga horária deve ser maior que zero.")
+        self.assertFalse(Curso.objects.filter(titulo="Curso inválido").exists())
 
     def test_mixin_de_curso_redireciona_anonimo_com_next(self):
         url = f"/cursos/{self.curso.pk}/editar/"

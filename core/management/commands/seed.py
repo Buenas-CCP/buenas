@@ -181,11 +181,19 @@ class Command(BaseCommand):
         for dados in dados_cursos:
             modulos_dados = dados.pop("modulos")
             nome = dados["titulo"]
+            professor = usuarios[
+                "professor.carlos"
+                if "Django" in nome
+                else "professora.ana"
+            ]
 
             curso, _ = Curso.objects.get_or_create(
                 titulo=nome,
-                defaults=dados,
+                defaults={**dados, "professor": professor},
             )
+            if curso.professor_id != professor.pk:
+                curso.professor = professor
+                curso.save(update_fields=["professor"])
             cursos[nome] = curso
 
             for ordem_modulo, dados_modulo in enumerate(modulos_dados, start=1):
@@ -195,11 +203,6 @@ class Command(BaseCommand):
                     defaults=dados_modulo,
                 )
 
-                professor = usuarios[
-                    "professor.carlos"
-                    if "Django" in nome
-                    else "professora.ana"
-                ]
                 materia, _ = Materia.objects.get_or_create(
                     modulo=modulo,
                     ordem=1,
