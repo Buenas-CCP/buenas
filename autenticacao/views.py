@@ -1,7 +1,7 @@
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.contrib.auth.forms import PasswordChangeForm
@@ -9,8 +9,6 @@ from django.views.generic import UpdateView
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from core.models import Matricula
-from cursos.models import Curso
 from .models import Usuario
 from .forms import PerfilForm
 
@@ -62,55 +60,54 @@ def logout_view(request):
     return redirect('core:home')
 
 
-@login_required
 def painel(request):
-    usuario = request.user
-
-    nome = usuario.get_full_name() or usuario.username
-
-    if usuario.papel == Usuario.Papel.ALUNO:
-        cursos = Curso.objects.filter(
-            matriculas__aluno=usuario
-        ).select_related(
-            "professor"
-        )
-
-        resumo = [
-            {
-                "rotulo": "Cursos",
-                "valor": cursos.count(),
-                "descricao": "cursos em que você está matriculado.",
-            }
-        ]
-
-        eh_professor = False
-
-    else:
-        cursos = Curso.objects.filter(
-            professor=usuario
-        ).select_related(
-            "professor"
-        ).prefetch_related(
-            "modulos__aulas"
-        )
-
-        resumo = [
-            {
-                "rotulo": "Cursos",
-                "valor": cursos.count(),
-                "descricao": "cursos sob sua responsabilidade.",
-            }
-        ]
-
-        eh_professor = True
+    # Dados fixos, apenas para a interface.
+    cursos = [
+        {
+            "titulo": "Python do Zero",
+            "professor": "Ana Souza",
+            "progresso": 72,
+            "aulas_concluidas": 18,
+            "aulas_total": 25,
+        },
+        {
+            "titulo": "Django na Prática",
+            "professor": "Carlos Lima",
+            "progresso": 40,
+            "aulas_concluidas": 10,
+            "aulas_total": 25,
+        },
+        {
+            "titulo": "HTML e CSS Moderno",
+            "professor": "Marina Alves",
+            "progresso": 100,
+            "aulas_concluidas": 20,
+            "aulas_total": 20,
+        },
+    ]
 
     context = {
         "usuario": {
             "nome": nome,
         },
         "cursos": cursos,
-        "resumo": resumo,
-        "eh_professor": eh_professor,
+        "resumo": [
+            {
+                "rotulo": "Cursos",
+                "valor": len(cursos),
+                "descricao": "matrículas ativas.",
+            },
+            {
+                "rotulo": "Aulas concluídas",
+                "valor": sum(c["aulas_concluidas"] for c in cursos),
+                "descricao": "somando todos os cursos.",
+            },
+            {
+                "rotulo": "Progresso médio",
+                "valor": f"{sum(c['progresso'] for c in cursos) // len(cursos)}%",
+                "descricao": "média entre os cursos.",
+            },
+        ],
     }
 
     return render(request, "autenticacao/painel.html", context)

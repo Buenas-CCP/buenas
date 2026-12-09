@@ -21,13 +21,12 @@ def cursos_view(request):
         request=request,
         template_name='cursos/cursos_list.html',
         context={
-            'cursos': Curso.objects.select_related("professor"),
-            'eh_professor': eh_professor,
+            'cursos': Curso.objects.select_related("professor")
         }
     )
 
 
-# Exibe os detalhes do curso e verifica as permissões do usuário.
+# Exibe os detalhes de um curso e verifica a matrícula do aluno.
 def curso_detail_view(request, curso_id):
     curso = get_object_or_404(
         Curso.objects.select_related("professor").prefetch_related(
@@ -37,17 +36,12 @@ def curso_detail_view(request, curso_id):
     )
 
     matriculado = False
-    professor_dono = False
 
-    if request.user.is_authenticated:
-        if request.user.papel == Usuario.Papel.ALUNO:
-            matriculado = Matricula.objects.filter(
-                aluno=request.user,
-                curso=curso,
-            ).exists()
-
-        elif request.user.papel == Usuario.Papel.PROFESSOR:
-            professor_dono = curso.professor_id == request.user.id
+    if request.user.is_authenticated and request.user.papel == Usuario.Papel.ALUNO:
+        matriculado = Matricula.objects.filter(
+            aluno=request.user,
+            curso=curso,
+        ).exists()
 
     return render(
         request=request,
@@ -55,7 +49,6 @@ def curso_detail_view(request, curso_id):
         context={
             'curso': curso,
             'matriculado': matriculado,
-            'professor_dono': professor_dono,
         }
     )
 

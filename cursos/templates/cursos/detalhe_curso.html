@@ -26,24 +26,14 @@
             </ul>
 
             <div class="course-actions">
-                {% if professor_dono %}
-                    <span class="btn btn-secondary">
-                        Editar curso
-                    </span>
-
-                    <span class="btn btn-primary">
-                        Adicionar módulo
-                    </span>
-
-                {% elif user.is_authenticated %}
+                {% if user.is_authenticated %}
                     {% if user.papel == "aluno" %}
                         {% if matriculado %}
                             <span class="btn btn-secondary">
                                 Matriculado
                             </span>
                         {% else %}
-                            <form method="post"
-                                  action="{% url 'cursos:matricular' curso.id %}">
+                            <form method="post" action="{% url 'cursos:matricular' curso.id %}">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-primary">
                                     Matricular-se
@@ -109,4 +99,3 @@
         </div>
     </section>
 {% endblock content %}
-```
