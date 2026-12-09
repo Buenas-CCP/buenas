@@ -41,7 +41,7 @@ ALLOWED_HOSTS = [
 AUTH_USER_MODEL = 'autenticacao.Usuario'
 
 LOGIN_URL = "autenticacao:login"
-LOGIN_REDIRECT_URL = "cursos:cursos_list"
+LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "autenticacao:login"
 
 # Application definition

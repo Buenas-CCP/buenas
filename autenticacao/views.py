@@ -1,99 +1,111 @@
+
+from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
-from django.shortcuts import redirect, render
+from django.contrib.auth.forms import PasswordChangeForm
+from django.views.generic import UpdateView
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.generic import UpdateView
 
-from cursos.models import Curso
-
-from .forms import PerfilForm
 from .models import Usuario
+from .forms import PerfilForm
 
 
+# Realiza o login do usuário.
 def login_view(request):
-    next_url = request.POST.get("next") or request.GET.get("next", "")
+    next_url = request.POST.get('next') or request.GET.get('next', '')
 
-    if request.method == "POST":
-        identificador = request.POST.get("identificador")
-        senha = request.POST.get("senha")
+    if request.method == 'POST':
+        identificador = request.POST.get('identificador')
+        senha = request.POST.get('senha')
+
         usuario = authenticate(
             request,
-            **{"matricula": identificador, "password": senha},
+            username=identificador,
+            password=senha
         )
 
         if usuario is not None:
             login(request, usuario)
-            messages.success(request, "Login realizado com sucesso!")
+            messages.success(request, 'Login realizado com sucesso!')
 
             if next_url and url_has_allowed_host_and_scheme(
                 next_url,
                 allowed_hosts={request.get_host()},
-                require_https=request.is_secure(),
             ):
                 return redirect(next_url)
 
-            return redirect("autenticacao:painel")
+            return redirect('autenticacao:painel')
 
-        messages.error(request, "Matrícula ou senha inválidas.")
+        messages.error(request, 'Usuário ou senha inválidos.')
 
     return render(
         request,
-        "autenticacao/login.html",
-        {"next_url": next_url},
+        'autenticacao/login.html',
+        {'next_url': next_url}
     )
 
 
 def cadastro_view(request):
+    # Apenas interface: a criação de usuário será implementada em outra issue.
     messages.info(request, "Funcionalidade de cadastro em desenvolvimento!")
-    return render(request, "autenticacao/cadastro.html")
+    return render(request, 'autenticacao/cadastro.html')
 
 
 def logout_view(request):
     logout(request)
-    messages.success(request, "Você saiu da sua conta.")
-    return redirect("core:home")
+    messages.success(request, 'Você saiu da sua conta.')
+    return redirect('core:home')
 
 
-@login_required
 def painel(request):
-    eh_professor = request.user.papel == Usuario.Papel.PROFESSOR
-    if eh_professor:
-        cursos = Curso.objects.filter(
-            modulos__materias__professor=request.user
-        ).distinct()
-        descricao_cursos = "cursos com matérias atribuídas."
-    else:
-        cursos = Curso.objects.filter(matriculas__aluno=request.user)
-        descricao_cursos = "cursos com matrícula ativa."
+    # Dados fixos, apenas para a interface.
+    cursos = [
+        {
+            "titulo": "Python do Zero",
+            "professor": "Ana Souza",
+            "progresso": 72,
+            "aulas_concluidas": 18,
+            "aulas_total": 25,
+        },
+        {
+            "titulo": "Django na Prática",
+            "professor": "Carlos Lima",
+            "progresso": 40,
+            "aulas_concluidas": 10,
+            "aulas_total": 25,
+        },
+        {
+            "titulo": "HTML e CSS Moderno",
+            "professor": "Marina Alves",
+            "progresso": 100,
+            "aulas_concluidas": 20,
+            "aulas_total": 20,
+        },
+    ]
 
-    cursos = cursos.order_by("titulo")
-    total_cursos = cursos.count()
     context = {
         "usuario": {
-            "nome": request.user.get_full_name() or request.user.get_username(),
+            "nome": nome,
         },
-        "eh_professor": eh_professor,
         "cursos": cursos,
         "resumo": [
             {
                 "rotulo": "Cursos",
-                "valor": total_cursos,
-                "descricao": descricao_cursos,
+                "valor": len(cursos),
+                "descricao": "matrículas ativas.",
             },
             {
                 "rotulo": "Aulas concluídas",
-                "valor": "—",
-                "descricao": "acompanhamento de progresso indisponível.",
+                "valor": sum(c["aulas_concluidas"] for c in cursos),
+                "descricao": "somando todos os cursos.",
             },
             {
                 "rotulo": "Progresso médio",
-                "valor": "—",
-                "descricao": "acompanhamento de progresso indisponível.",
+                "valor": f"{sum(c['progresso'] for c in cursos) // len(cursos)}%",
+                "descricao": "média entre os cursos.",
             },
         ],
     }
@@ -104,22 +116,22 @@ def painel(request):
 class PerfilUpdateView(LoginRequiredMixin, UpdateView):
     model = Usuario
     form_class = PerfilForm
-    template_name = "autenticacao/perfil.html"
-    success_url = reverse_lazy("autenticacao:perfil")
+    template_name = 'autenticacao/perfil.html'
+    success_url = reverse_lazy('autenticacao:perfil')
 
     def get_object(self, queryset=None):
         return self.request.user
 
     def form_valid(self, form):
-        messages.success(self.request, "Perfil atualizado com sucesso!")
+        messages.success(self.request, 'Perfil atualizado com sucesso!')
         return super().form_valid(form)
 
 
 class AlterarSenhaView(LoginRequiredMixin, PasswordChangeView):
     form_class = PasswordChangeForm
-    template_name = "autenticacao/alterar_senha.html"
-    success_url = reverse_lazy("autenticacao:perfil")
+    template_name = 'autenticacao/alterar_senha.html'
+    success_url = reverse_lazy('autenticacao:perfil')
 
     def form_valid(self, form):
-        messages.success(self.request, "Senha alterada com sucesso!")
+        messages.success(self.request, 'Senha alterada com sucesso!')
         return super().form_valid(form)

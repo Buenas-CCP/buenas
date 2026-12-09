@@ -1,11 +1,10 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
+# Create your models here.
 class Curso(models.Model):
-    """Cadastrado pelo superusuário (admin). Não tem professor próprio:
-    quem leciona é definido em cada Matéria."""
-
     class Turno(models.TextChoices):
         MATUTINO = "M", "Matutino"
         VESPERTINO = "T", "Vespertino"
@@ -18,13 +17,14 @@ class Curso(models.Model):
 
     titulo = models.CharField(max_length=150)
     descricao = models.TextField()
-    turno = models.CharField(
-        max_length=1, choices=Turno.choices, default=Turno.MATUTINO
-    )
-    modalidade = models.CharField(
-        max_length=1, choices=Modalidade.choices, default=Modalidade.PRESENCIAL
-    )
+    turno = models.CharField(max_length=1, choices=Turno.choices, default=Turno.MATUTINO)
+    modalidade = models.CharField(max_length=1, choices=Modalidade.choices, default=Modalidade.PRESENCIAL)
     carga_horaria = models.PositiveIntegerField()
+    professor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="cursos",
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -35,8 +35,6 @@ class Curso(models.Model):
 
 
 class Modulo(models.Model):
-    """Cadastrado pelo superusuário (admin). Pertence a um curso."""
-
     curso = models.ForeignKey(
         Curso,
         on_delete=models.CASCADE,
@@ -47,7 +45,7 @@ class Modulo(models.Model):
     ordem = models.PositiveIntegerField(default=1)
 
     class Meta:
-        ordering = ["curso_id", "ordem"]
+        ordering = ["curso", "ordem"]
         constraints = [
             models.UniqueConstraint(
                 fields=["curso", "ordem"], name="modulo_ordem_unica_por_curso"
@@ -58,46 +56,9 @@ class Modulo(models.Model):
         return f"{self.curso} - {self.titulo}"
 
 
-class Materia(models.Model):
-    """Cadastrada pelo superusuário (admin). Pertence a um módulo e é
-    atribuída a um professor, que passa a gerenciar as aulas dela."""
-
+class Aula(models.Model):
     modulo = models.ForeignKey(
         Modulo,
-        on_delete=models.CASCADE,
-        related_name="materias",
-    )
-    professor = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="materias",
-        limit_choices_to={"papel": "professor"},
-    )
-    nome = models.CharField(max_length=100)
-    descricao = models.TextField(blank=True)
-    ordem = models.PositiveIntegerField(default=1)
-
-    class Meta:
-        ordering = ["modulo_id", "ordem"]
-        verbose_name = "matéria"
-        verbose_name_plural = "matérias"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["modulo", "ordem"], name="materia_ordem_unica_por_modulo"
-            ),
-        ]
-
-    def __str__(self):
-        return f"{self.modulo} - {self.nome}"
-
-
-class Aula(models.Model):
-    """Cadastrada pelo professor da matéria."""
-
-    materia = models.ForeignKey(
-        Materia,
         on_delete=models.CASCADE,
         related_name="aulas",
     )
@@ -106,15 +67,15 @@ class Aula(models.Model):
     ordem = models.PositiveIntegerField(default=1)
 
     class Meta:
-        ordering = ["materia_id", "ordem"]
+        ordering = ["modulo", "ordem"]
         constraints = [
             models.UniqueConstraint(
-                fields=["materia", "ordem"], name="aula_ordem_unica_por_materia"
+                fields=["modulo", "ordem"], name="aula_ordem_unica_por_modulo"
             ),
         ]
 
     def __str__(self):
-        return f"{self.materia} - {self.titulo}"
+        return f"{self.modulo} - {self.titulo}"
 
 
 class Material(models.Model):
@@ -129,3 +90,10 @@ class Material(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Materias(models.Model):
+    materia = models.CharField(_("Materia"), max_length=50)
+
+    def __str__(self):
+        return self.materia

@@ -1,218 +1,83 @@
-from django.db.models import Count
+
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
-from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
 
-from autenticacao.mixins import (
-    AlunoRequiredMixin,
-    ProfessorDaAulaMixin,
-    ProfessorDaMateriaMixin,
-    ProfessorDoMaterialMixin,
-    ProfessorRequiredMixin,
-)
+from autenticacao.models import Usuario
 from core.models import Matricula
-
-from .forms import AulaForm, MaterialForm
-from .models import Curso, Materia
+from .models import Curso
 
 
-# ---------------------------------------------------------------------------
-# Públicas: catálogo de cursos (cadastro de curso/módulo/matéria é no admin)
-# ---------------------------------------------------------------------------
-class ListCursosView(ListView):
-    model = Curso
-    template_name = "cursos/cursos_list.html"
-    context_object_name = "cursos"
+# Lista os cursos disponíveis.
+def cursos_view(request):
+    eh_professor = (
+        request.user.is_authenticated
+        and request.user.papel == Usuario.Papel.PROFESSOR
+    )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["eh_professor"] = (
-            self.request.user.is_authenticated
-            and self.request.user.papel == "professor"
-        )
-        return context
-
-
-class DetailCursosView(DetailView):
-    model = Curso
-    template_name = "cursos/detalhe_curso.html"
-    context_object_name = "curso"
-    queryset = Curso.objects.prefetch_related("modulos__materias__professor")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        user = self.request.user
-        context["matriculado"] = (
-            user.is_authenticated
-            and user.papel == "aluno"
-            and Matricula.objects.filter(aluno=user, curso=self.object).exists()
-        )
-        return context
+    return render(
+        request=request,
+        template_name='cursos/cursos_list.html',
+        context={
+            'cursos': Curso.objects.select_related("professor")
+        }
+    )
 
 
-class MateriaAlunoView(AlunoRequiredMixin, DetailView):
-    """Aluno logado vê as aulas e os materiais de uma matéria (somente leitura)."""
+# Exibe os detalhes de um curso e verifica a matrícula do aluno.
+def curso_detail_view(request, curso_id):
+    curso = get_object_or_404(
+        Curso.objects.select_related("professor").prefetch_related(
+            "modulos__aulas"
+        ),
+        id=curso_id,
+    )
 
-    model = Materia
-    template_name = "cursos/materia_aluno.html"
-    context_object_name = "materia"
-    queryset = Materia.objects.select_related("modulo__curso", "professor")
+    matriculado = False
 
-    def get_context_data(self, **kwargs):
-        contexto = super().get_context_data(**kwargs)
-        contexto["aulas"] = self.object.aulas.prefetch_related("materiais")
-        return contexto
+    if request.user.is_authenticated and request.user.papel == Usuario.Papel.ALUNO:
+        matriculado = Matricula.objects.filter(
+            aluno=request.user,
+            curso=curso,
+        ).exists()
 
-
-# ---------------------------------------------------------------------------
-# Área do professor
-# ---------------------------------------------------------------------------
-class PaginaFormMixin:
-    """Preenche o contexto que o template crud/form.html (e
-    crud/confirm_delete.html) espera, e volta para a matéria após salvar.
-
-    Requer `self.materia` (carregado pelos mixins de professor).
-    """
-
-    titulo = ""
-    url_excluir = None  # nome da URL de exclusão (só em views de edição)
-
-    def get_url_voltar(self):
-        return reverse("cursos:materia_detalhe", args=[self.materia.pk])
-
-    def get_success_url(self):
-        return self.get_url_voltar()
-
-    def get_context_data(self, **kwargs):
-        contexto = super().get_context_data(**kwargs)
-        modulo = self.materia.modulo
-        contexto.update(
-            titulo=self.titulo,
-            titulo_sessao=self.materia.nome,
-            descricao=f"{modulo.titulo} · {modulo.curso.titulo}",
-            url_voltar=self.get_url_voltar(),
-            url_excluir=(
-                reverse(f"cursos:{self.url_excluir}", args=[self.object.pk])
-                if self.url_excluir and getattr(self, "object", None)
-                else None
-            ),
-        )
-        return contexto
+    return render(
+        request=request,
+        template_name='cursos/detalhe_curso.html',
+        context={
+            'curso': curso,
+            'matriculado': matriculado,
+        }
+    )
 
 
-class MinhasMateriasView(ProfessorRequiredMixin, ListView):
-    """Home do professor: as matérias que ele leciona."""
-
-    template_name = "professor/materias_list.html"
-    context_object_name = "materias"
-
-    def get_queryset(self):
-        return (
-            self.request.user.materias.select_related("modulo__curso")
-            .annotate(total_aulas=Count("aulas"))
-            .order_by("modulo__curso__titulo", "modulo__ordem", "ordem")
-        )
-
-
-class MateriaDetailView(ProfessorDaMateriaMixin, DetailView):
-    """Aulas (e materiais) de uma matéria do professor."""
-
-    template_name = "professor/materia_detail.html"
-    context_object_name = "materia"
-
-    def get_object(self, queryset=None):
-        return self.materia  # já carregada e validada no mixin
-
-    def get_context_data(self, **kwargs):
-        contexto = super().get_context_data(**kwargs)
-        contexto["aulas"] = self.materia.aulas.prefetch_related("materiais")
-        return contexto
-
-
-class AulaCreateView(ProfessorDaMateriaMixin, PaginaFormMixin, CreateView):
-    form_class = AulaForm
-    template_name = "crud/form.html"
-    titulo = "Nova aula"
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["materia"] = self.materia
-        return kwargs
-
-
-class AulaUpdateView(ProfessorDaAulaMixin, PaginaFormMixin, UpdateView):
-    form_class = AulaForm
-    template_name = "crud/form.html"
-    titulo = "Editar aula"
-    url_excluir = "aula_excluir"
-
-    def get_object(self, queryset=None):
-        return self.aula
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["materia"] = self.materia
-        return kwargs
-
-
-class AulaDeleteView(ProfessorDaAulaMixin, PaginaFormMixin, DeleteView):
-    template_name = "crud/confirm_delete.html"
-    titulo = "Excluir aula"
-
-    def get_object(self, queryset=None):
-        return self.aula
-
-
-class MaterialCreateView(ProfessorDaAulaMixin, PaginaFormMixin, CreateView):
-    form_class = MaterialForm
-    template_name = "crud/form.html"
-    titulo = "Anexar material"
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["aula"] = self.aula
-        return kwargs
-
-
-class MaterialDeleteView(ProfessorDoMaterialMixin, PaginaFormMixin, DeleteView):
-    template_name = "crud/confirm_delete.html"
-    titulo = "Excluir material"
-
-    def get_object(self, queryset=None):
-        return self.material
-
-
+# Realiza a matrícula de um aluno em um curso.
 @require_POST
 def matricular_curso_view(request, curso_id):
-    curso = get_object_or_404(Curso, pk=curso_id)
-    url_curso = reverse("cursos:curso_detail", args=[curso.pk])
+    curso = get_object_or_404(Curso, id=curso_id)
+
+    url_curso = reverse('cursos:curso_detail', args=[curso.id])
 
     if not request.user.is_authenticated:
         return redirect_to_login(
             url_curso,
-            login_url=reverse("autenticacao:login"),
+            login_url=reverse('autenticacao:login')
         )
 
-    if request.user.papel != "aluno":
-        messages.error(request, "Apenas alunos podem se matricular.")
+    if request.user.papel != Usuario.Papel.ALUNO:
+        messages.error(request, 'Apenas alunos podem se matricular.')
         return redirect(url_curso)
 
-    _, criada = Matricula.objects.get_or_create(
+    matricula, criada = Matricula.objects.get_or_create(
         aluno=request.user,
         curso=curso,
     )
+
     if criada:
-        messages.success(request, "Matrícula realizada com sucesso!")
+        messages.success(request, 'Matrícula realizada com sucesso!')
     else:
-        messages.info(request, "Você já está matriculado neste curso.")
+        messages.info(request, 'Você já está matriculado neste curso.')
 
     return redirect(url_curso)

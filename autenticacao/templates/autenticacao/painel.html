@@ -37,6 +37,10 @@
             {% for curso in cursos %}
                 <article class="card curso-card">
                     <h3>{{ curso.titulo }}</h3>
+                    <p>
+                        Professor:
+                        {{ curso.professor.get_full_name|default:curso.professor.username }}
+                    </p>
 
                     <a href="{% url 'cursos:curso_detail' curso.id %}"
                        class="btn btn-primary">

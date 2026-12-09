@@ -1,6 +1,5 @@
+```django
 {% extends "base.html" %}
-
-{% block page_title %}Cursos | Buenas{% endblock page_title %}
 
 {% block content %}
     <section class="container page-shell">
@@ -35,7 +34,7 @@
                         <li>{{ curso.get_modalidade_display }}</li>
                     </ul>
 
-                    <a href="{% url 'cursos:curso_detail' curso.pk %}"
+                    <a href="{% url 'cursos:curso_detail' curso.id %}"
                        class="btn btn-primary">
                         Ver Detalhes
                     </a>
@@ -46,3 +45,4 @@
         </div>
     </section>
 {% endblock content %}
+```
