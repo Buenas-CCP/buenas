@@ -23,7 +23,8 @@ def login_view(request):
         senha = request.POST.get("senha")
         usuario = authenticate(
             request,
-            **{"matricula": identificador, "password": senha},
+            usuario,
+            backend="autenticacao.backends.MatriculaBackend",
         )
 
         if usuario is not None:

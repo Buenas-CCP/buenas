@@ -3,8 +3,7 @@ from django.db import models
 
 
 class Curso(models.Model):
-    """Cadastrado pelo superusuário (admin). Não tem professor próprio:
-    quem leciona é definido em cada Matéria."""
+    """Curso de responsabilidade de um professor; matérias podem ter docentes próprios."""
 
     class Turno(models.TextChoices):
         MATUTINO = "M", "Matutino"
@@ -25,6 +24,15 @@ class Curso(models.Model):
         max_length=1, choices=Modalidade.choices, default=Modalidade.PRESENCIAL
     )
     carga_horaria = models.PositiveIntegerField()
+    professor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="cursos",
+        limit_choices_to={"papel": "professor"},
+        verbose_name="Professor responsável",
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

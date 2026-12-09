@@ -12,6 +12,26 @@ urlpatterns = [
     path("", views.ListCursosView.as_view(), name="cursos_list"),
     path("<int:pk>/", views.DetailCursosView.as_view(), name="curso_detail"),
     path(
+        "professor/cursos/novo/",
+        views.CursoCreateView.as_view(),
+        name="curso_criar",
+    ),
+    path(
+        "professor/cursos/<int:curso_pk>/editar/",
+        views.CursoUpdateView.as_view(),
+        name="curso_editar",
+    ),
+    path(
+        "professor/cursos/<int:curso_pk>/modulos/novo/",
+        views.ModuloCreateView.as_view(),
+        name="modulo_criar",
+    ),
+    path(
+        "professor/cursos/<int:curso_pk>/modulos/<int:modulo_pk>/editar/",
+        views.ModuloUpdateView.as_view(),
+        name="modulo_editar",
+    ),
+    path(
         "<int:curso_id>/matricular/",
         views.matricular_curso_view,
         name="matricular",

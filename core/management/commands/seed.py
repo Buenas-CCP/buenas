@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from cursos.models import Aula, Curso, Materia, Material
-from matriculas.models import Matricula
+from core.models import Matricula
 
 SENHA_TESTE = "BuenasDemo2026!"
 
@@ -181,11 +181,19 @@ class Command(BaseCommand):
         for dados in dados_cursos:
             modulos_dados = dados.pop("modulos")
             nome = dados["titulo"]
+            professor = usuarios[
+                "professor.carlos"
+                if "Django" in nome
+                else "professora.ana"
+            ]
 
             curso, _ = Curso.objects.get_or_create(
                 titulo=nome,
-                defaults=dados,
+                defaults={**dados, "professor": professor},
             )
+            if curso.professor_id != professor.pk:
+                curso.professor = professor
+                curso.save(update_fields=["professor"])
             cursos[nome] = curso
 
             for ordem_modulo, dados_modulo in enumerate(modulos_dados, start=1):
@@ -195,11 +203,6 @@ class Command(BaseCommand):
                     defaults=dados_modulo,
                 )
 
-                professor = usuarios[
-                    "professor.carlos"
-                    if "Django" in nome
-                    else "professora.ana"
-                ]
                 materia, _ = Materia.objects.get_or_create(
                     modulo=modulo,
                     ordem=1,
@@ -246,11 +249,8 @@ class Command(BaseCommand):
 
         for username, nome_curso in matriculas_demo:
             Matricula.objects.get_or_create(
-                usuario=usuarios[username],
+                aluno=usuarios[username],
                 curso=cursos[nome_curso],
-                defaults={
-                    "matricula": f"DEMO-{username}-{nome_curso.lower().replace(' ', '-')}",
-                },
             )
 
         self.stdout.write(self.style.SUCCESS("Matrículas verificadas."))

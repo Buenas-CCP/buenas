@@ -1,6 +1,7 @@
 from django.db.models import Count
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -16,17 +17,18 @@ from autenticacao.mixins import (
     AlunoRequiredMixin,
     ProfessorDaAulaMixin,
     ProfessorDaMateriaMixin,
+    ProfessorDonoDoCursoMixin,
     ProfessorDoMaterialMixin,
     ProfessorRequiredMixin,
 )
 from core.models import Matricula
 
-from .forms import AulaForm, MaterialForm
-from .models import Curso, Materia
+from .forms import AulaForm, CursoForm, MaterialForm, ModuloForm
+from .models import Curso, Materia, Modulo
 
 
 # ---------------------------------------------------------------------------
-# Públicas: catálogo de cursos (cadastro de curso/módulo/matéria é no admin)
+# Públicas: catálogo de cursos
 # ---------------------------------------------------------------------------
 class ListCursosView(ListView):
     model = Curso
@@ -59,13 +61,120 @@ class DetailCursosView(DetailView):
         return context
 
 
+class CursoFormPageMixin:
+    titulo = ""
+    descricao_form = ""
+
+    def form_valid(self, form):
+        form.instance.professor = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("cursos:curso_detail", args=[self.object.pk])
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        curso = getattr(self, "curso", None)
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=curso.titulo if curso else "Novo curso",
+            descricao=self.descricao_form,
+            url_voltar=reverse("cursos:cursos_list"),
+        )
+        return contexto
+
+
+class CursoCreateView(ProfessorRequiredMixin, CursoFormPageMixin, CreateView):
+    model = Curso
+    form_class = CursoForm
+    template_name = "crud/form.html"
+    titulo = "Novo curso"
+    descricao_form = "Preencha os dados para cadastrar o curso."
+
+
+class CursoUpdateView(ProfessorDonoDoCursoMixin, CursoFormPageMixin, UpdateView):
+    model = Curso
+    form_class = CursoForm
+    template_name = "crud/form.html"
+    pk_url_kwarg = "curso_pk"
+    titulo = "Editar curso"
+    descricao_form = "Atualize os dados do curso."
+
+    def get_object(self, queryset=None):
+        return self.curso
+
+
+class ModuloFormPageMixin:
+    titulo = ""
+    descricao_form = ""
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["curso"] = self.curso
+        return kwargs
+
+    def get_success_url(self):
+        return reverse("cursos:curso_detail", args=[self.curso.pk])
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=self.curso.titulo,
+            descricao=self.descricao_form,
+            url_voltar=reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        return contexto
+
+
+class ModuloCreateView(
+    ProfessorDonoDoCursoMixin,
+    ModuloFormPageMixin,
+    CreateView,
+):
+    model = Modulo
+    form_class = ModuloForm
+    template_name = "crud/form.html"
+    titulo = "Novo módulo"
+    descricao_form = "Preencha os dados para adicionar um módulo ao curso."
+
+
+class ModuloUpdateView(
+    ProfessorDonoDoCursoMixin,
+    ModuloFormPageMixin,
+    UpdateView,
+):
+    model = Modulo
+    form_class = ModuloForm
+    template_name = "crud/form.html"
+    titulo = "Editar módulo"
+    descricao_form = "Atualize os dados do módulo."
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(
+            Modulo,
+            pk=self.kwargs["modulo_pk"],
+            curso=self.curso,
+        )
+
+
 class MateriaAlunoView(AlunoRequiredMixin, DetailView):
-    """Aluno logado vê as aulas e os materiais de uma matéria (somente leitura)."""
+    """Aluno matriculado no curso vê as aulas e materiais da matéria (somente leitura)."""
 
     model = Materia
     template_name = "cursos/materia_aluno.html"
     context_object_name = "materia"
     queryset = Materia.objects.select_related("modulo__curso", "professor")
+
+    def get_object(self, queryset=None):
+        materia = super().get_object(queryset)
+        matriculado = Matricula.objects.filter(
+            aluno=self.request.user,
+            curso=materia.modulo.curso,
+        ).exists()
+        if not matriculado:
+            raise PermissionDenied
+        return materia
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)

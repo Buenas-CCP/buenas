@@ -35,9 +35,16 @@ class MaterialInline(admin.TabularInline):
 
 @admin.register(Curso)
 class CursoAdmin(SomenteSuperusuarioAdmin):
-    list_display = ("id", "titulo", "carga_horaria", "turno", "modalidade")
-    search_fields = ("titulo", "descricao")
-    list_filter = ("turno", "modalidade")
+    list_display = (
+        "id",
+        "titulo",
+        "professor",
+        "carga_horaria",
+        "turno",
+        "modalidade",
+    )
+    search_fields = ("titulo", "descricao", "professor__username")
+    list_filter = ("turno", "modalidade", "professor")
     inlines = [ModuloInline]
 
 
