@@ -1,10 +1,20 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.views import View
 
+from autenticacao.mixins import ProfessorDonoDoCursoMixin
 from autenticacao.models import Usuario
 from core.models import Matricula
 from .models import Aula, Curso, Materia, Modulo
+
+
+class CursoProtegidoView(ProfessorDonoDoCursoMixin, View):
+    def get(self, request, *args, **kwargs):
+        return HttpResponse(str(self.curso.pk))
 
 
 class ProtecaoAreasCursosTests(TestCase):
@@ -60,6 +70,73 @@ class ProtecaoAreasCursosTests(TestCase):
             titulo="Aula alheia",
             conteudo="Conteúdo",
             ordem=1,
+        )
+        self.curso_alheio = Curso.objects.create(
+            titulo="Outro curso",
+            descricao="Descrição",
+            carga_horaria=10,
+        )
+        modulo_alheio = Modulo.objects.create(
+            curso=self.curso_alheio,
+            titulo="Outro módulo",
+            ordem=1,
+        )
+        Materia.objects.create(
+            modulo=modulo_alheio,
+            professor=self.outro_professor,
+            nome="Matéria de outro curso",
+            ordem=1,
+        )
+
+    def test_painel_exige_login_e_redireciona_com_next(self):
+        url = reverse("autenticacao:painel")
+
+        resposta = self.client.get(url)
+
+        self.assertRedirects(
+            resposta,
+            f"{reverse('autenticacao:login')}?next={url}",
+            fetch_redirect_response=False,
+        )
+
+    def test_professor_acessa_curso_com_materia_atribuida(self):
+        request = RequestFactory().get(f"/cursos/{self.curso.pk}/editar/")
+        request.user = self.professor
+
+        resposta = CursoProtegidoView.as_view()(
+            request,
+            curso_pk=self.curso.pk,
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.content.decode(), str(self.curso.pk))
+
+    def test_professor_nao_acessa_curso_sem_materia_atribuida(self):
+        request = RequestFactory().get(
+            f"/cursos/{self.curso_alheio.pk}/editar/"
+        )
+        request.user = self.professor
+
+        with self.assertRaises(PermissionDenied):
+            CursoProtegidoView.as_view()(
+                request,
+                curso_pk=self.curso_alheio.pk,
+            )
+
+    def test_mixin_de_curso_redireciona_anonimo_com_next(self):
+        url = f"/cursos/{self.curso.pk}/editar/"
+        request = RequestFactory().get(url)
+        request.user = AnonymousUser()
+
+        resposta = CursoProtegidoView.as_view()(
+            request,
+            curso_pk=self.curso.pk,
+        )
+
+        self.assertRedirects(
+            resposta,
+            f"{reverse('autenticacao:login')}?next={url}",
+            fetch_redirect_response=False,
         )
 
     def test_anonimo_e_redirecionado_com_next(self):

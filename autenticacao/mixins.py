@@ -2,7 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 
-from cursos.models import Aula, Materia, Material
+from cursos.models import Aula, Curso, Materia, Material
 
 
 class PapelRequiredMixin(LoginRequiredMixin):
@@ -35,6 +35,29 @@ class AlunoRequiredMixin(PapelRequiredMixin):
     """Só alunos acessam. Anônimo vai ao login; professor recebe 403."""
 
     papel_requerido = "aluno"
+
+
+class ProfessorDonoDoCursoMixin(ProfessorRequiredMixin):
+    """Restringe a view ao professor com matéria atribuída no curso.
+
+    Use em views cuja URL recebe ``<int:curso_pk>``. O curso carregado fica
+    disponível em ``self.curso``. Deve vir antes da view base na herança.
+    """
+
+    def get_curso(self):
+        return get_object_or_404(Curso, pk=self.kwargs["curso_pk"])
+
+    def dispatch(self, request, *args, **kwargs):
+        if (
+            request.user.is_authenticated
+            and getattr(request.user, "papel", None) == self.papel_requerido
+        ):
+            self.curso = self.get_curso()
+            if not self.curso.modulos.filter(
+                materias__professor_id=request.user.pk
+            ).exists():
+                raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
 
 
 class ProfessorDaMateriaMixin(ProfessorRequiredMixin):
