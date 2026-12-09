@@ -12,6 +12,11 @@ from .models import Curso
 
 # Lista os cursos disponíveis.
 def cursos_view(request):
+    eh_professor = (
+        request.user.is_authenticated
+        and request.user.papel == Usuario.Papel.PROFESSOR
+    )
+
     return render(
         request=request,
         template_name='cursos/cursos_list.html',
@@ -24,7 +29,9 @@ def cursos_view(request):
 # Exibe os detalhes de um curso e verifica a matrícula do aluno.
 def curso_detail_view(request, curso_id):
     curso = get_object_or_404(
-        Curso.objects.prefetch_related("modulos__aulas"),
+        Curso.objects.select_related("professor").prefetch_related(
+            "modulos__aulas"
+        ),
         id=curso_id,
     )
 

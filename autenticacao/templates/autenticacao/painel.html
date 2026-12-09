@@ -4,7 +4,12 @@
     <section class="container painel-header">
         <p class="eyebrow">Painel</p>
         <h1>Olá, {{ usuario.nome }}</h1>
-        <p>Veja onde você parou e continue de onde saiu.</p>
+
+        {% if eh_professor %}
+            <p>Gerencie seus cursos e acompanhe seus alunos.</p>
+        {% else %}
+            <p>Veja seus cursos e continue seus estudos.</p>
+        {% endif %}
     </section>
 
     <section class="container dashboard">
@@ -32,17 +37,24 @@
             {% for curso in cursos %}
                 <article class="card curso-card">
                     <h3>{{ curso.titulo }}</h3>
-                    <p>Professor: {{ curso.professor }}</p>
+                    <p>
+                        Professor:
+                        {{ curso.professor.get_full_name|default:curso.professor.username }}
+                    </p>
 
-                    <label class="curso-progresso" for="progresso-{{ forloop.counter }}">
-                        {{ curso.aulas_concluidas }} de {{ curso.aulas_total }} aulas
-                        ({{ curso.progresso }}%)
-                    </label>
-                    <progress id="progresso-{{ forloop.counter }}"
-                              value="{{ curso.progresso }}" max="100">
-                        {{ curso.progresso }}%
-                    </progress>
+                    <a href="{% url 'cursos:curso_detail' curso.id %}"
+                       class="btn btn-primary">
+                        Ver curso
+                    </a>
                 </article>
+            {% empty %}
+                <p>
+                    {% if eh_professor %}
+                        Você ainda não possui cursos cadastrados.
+                    {% else %}
+                        Você ainda não está matriculado em nenhum curso.
+                    {% endif %}
+                </p>
             {% endfor %}
         </div>
 

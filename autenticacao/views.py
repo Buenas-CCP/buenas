@@ -87,7 +87,9 @@ def painel(request):
     ]
 
     context = {
-        "usuario": {"nome": "Maria Silva"},
+        "usuario": {
+            "nome": nome,
+        },
         "cursos": cursos,
         "resumo": [
             {
