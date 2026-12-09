@@ -22,6 +22,16 @@ urlpatterns = [
         name="curso_editar",
     ),
     path(
+        "professor/cursos/<int:curso_pk>/modulos/novo/",
+        views.ModuloCreateView.as_view(),
+        name="modulo_criar",
+    ),
+    path(
+        "professor/cursos/<int:curso_pk>/modulos/<int:modulo_pk>/editar/",
+        views.ModuloUpdateView.as_view(),
+        name="modulo_editar",
+    ),
+    path(
         "<int:curso_id>/matricular/",
         views.matricular_curso_view,
         name="matricular",

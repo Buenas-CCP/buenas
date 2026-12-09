@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Max
 
-from .models import Aula, Curso, Material
+from .models import Aula, Curso, Material, Modulo
 
 
 class CursoForm(forms.ModelForm):
@@ -32,6 +32,41 @@ class CursoForm(forms.ModelForm):
                 "A carga horária deve ser maior que zero."
             )
         return carga_horaria
+
+
+class ModuloForm(forms.ModelForm):
+    class Meta:
+        model = Modulo
+        fields = ["titulo", "descricao", "ordem"]
+        labels = {
+            "titulo": "Título",
+            "descricao": "Descrição",
+            "ordem": "Ordem",
+        }
+        widgets = {
+            "descricao": forms.Textarea(attrs={"rows": 5}),
+        }
+
+    def __init__(self, *args, curso, **kwargs):
+        super().__init__(*args, **kwargs)
+        sugerir_ordem = not self.instance.pk
+        self.curso = curso
+        self.instance.curso = curso
+
+        if sugerir_ordem and not self.is_bound:
+            ultima = curso.modulos.aggregate(m=Max("ordem"))["m"] or 0
+            self.initial["ordem"] = ultima + 1
+
+    def clean_ordem(self):
+        ordem = self.cleaned_data["ordem"]
+        modulos = Modulo.objects.filter(curso=self.curso, ordem=ordem)
+        if self.instance.pk:
+            modulos = modulos.exclude(pk=self.instance.pk)
+        if modulos.exists():
+            raise forms.ValidationError(
+                "Já existe um módulo com essa ordem neste curso."
+            )
+        return ordem
 
 
 class AulaForm(forms.ModelForm):

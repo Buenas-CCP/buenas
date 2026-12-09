@@ -9,6 +9,7 @@ from django.views import View
 from autenticacao.mixins import ProfessorDonoDoCursoMixin
 from autenticacao.models import Usuario
 from core.models import Matricula
+from .forms import ModuloForm
 from .models import Aula, Curso, Materia, Modulo
 
 
@@ -221,6 +222,120 @@ class ProtecaoAreasCursosTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "A carga horária deve ser maior que zero.")
         self.assertFalse(Curso.objects.filter(titulo="Curso inválido").exists())
+
+    def test_professor_cria_modulo_e_redireciona_ao_curso(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:modulo_criar", args=[self.curso.pk]),
+            {
+                "titulo": "Novo módulo",
+                "descricao": "Descrição do módulo",
+                "ordem": 2,
+            },
+        )
+
+        modulo = Modulo.objects.get(curso=self.curso, titulo="Novo módulo")
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+        self.assertEqual(modulo.ordem, 2)
+
+    def test_professor_edita_modulo_do_proprio_curso(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse(
+                "cursos:modulo_editar",
+                args=[self.curso.pk, self.modulo.pk],
+            ),
+            {
+                "titulo": "Módulo atualizado",
+                "descricao": "Nova descrição",
+                "ordem": 1,
+            },
+        )
+
+        self.modulo.refresh_from_db()
+        self.assertEqual(self.modulo.titulo, "Módulo atualizado")
+        self.assertRedirects(
+            resposta,
+            reverse("cursos:curso_detail", args=[self.curso.pk]),
+        )
+
+    def test_professor_nao_cria_modulo_em_curso_alheio(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.get(
+            reverse("cursos:modulo_criar", args=[self.curso_alheio.pk])
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_modulo_nao_pode_ser_editado_por_url_de_outro_curso(self):
+        self.client.force_login(self.professor)
+        modulo_alheio = Modulo.objects.create(
+            curso=self.curso_alheio,
+            titulo="Módulo alheio",
+            ordem=2,
+        )
+
+        resposta = self.client.get(
+            reverse(
+                "cursos:modulo_editar",
+                args=[self.curso.pk, modulo_alheio.pk],
+            )
+        )
+
+        self.assertEqual(resposta.status_code, 404)
+
+    def test_ordem_duplicada_exibe_erro_sem_criar_modulo(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.post(
+            reverse("cursos:modulo_criar", args=[self.curso.pk]),
+            {
+                "titulo": "Módulo duplicado",
+                "descricao": "Descrição",
+                "ordem": self.modulo.ordem,
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(
+            resposta,
+            "Já existe um módulo com essa ordem neste curso.",
+        )
+        self.assertFalse(
+            Modulo.objects.filter(curso=self.curso, titulo="Módulo duplicado").exists()
+        )
+
+    def test_modulo_form_aceita_ordem_atual_e_detecta_outra_existente(self):
+        mesmo_modulo = ModuloForm(
+            data={"titulo": "Atualizado", "descricao": "", "ordem": 1},
+            curso=self.curso,
+            instance=self.modulo,
+        )
+        self.assertTrue(mesmo_modulo.is_valid(), mesmo_modulo.errors)
+
+        outro_modulo = ModuloForm(
+            data={"titulo": "Duplicado", "descricao": "", "ordem": 1},
+            curso=self.curso,
+        )
+        self.assertFalse(outro_modulo.is_valid())
+        self.assertIn("ordem", outro_modulo.errors)
+
+    def test_detalhe_de_curso_sem_modulos_continua_renderizando(self):
+        resposta = self.client.get(
+            reverse("cursos:curso_detail", args=[self.curso_sem_materias.pk])
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(
+            resposta,
+            "Este curso ainda não possui módulos cadastrados.",
+        )
 
     def test_mixin_de_curso_redireciona_anonimo_com_next(self):
         url = f"/cursos/{self.curso.pk}/editar/"
