@@ -2,11 +2,13 @@
 {% block content %}
     <section class="container hero">
         <div class="hero-copy">
-            <span class="eyebrow">Bienvenido</span>
+            <span class="eyebrow">Bem-vindo ao Buenas</span>
             <h1>Aprenda com foco, disciplina e motivação.</h1>
             <p>Explore experiências educativas modernas para crescer pessoal e profissionalmente com clareza, segurança e energia.</p>
             <div class="hero-actions">
-                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-primary">Ver cursos</a>
+                <a href="{% url 'autenticacao:cadastro' %}" class="btn btn-primary">Criar conta</a>
+                <a href="{% url 'autenticacao:login' %}" class="btn btn-secondary">Entrar</a>
+                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-secondary">Ver cursos</a>
             </div>
         </div>
     </section>
@@ -18,12 +20,11 @@
         <div class="dashboard-grid">
             {% for curso in cursos %}
                 <article class="card">
-                    <span class="card-label">Curso</span>
-                    <h3>{{ curso.nome }}</h3>
+                    <span class="card-label">{{ curso.get_modalidade_display }}</span>
+                    <h3>{{ curso.titulo }}</h3>
                     <p>{{ curso.descricao|truncatewords:20 }}</p>
-                    <p>{{ curso.carga_horaria }} horas</p>
-                    <p>{{ curso.turno }}</p>
-                    <a href="{% url 'cursos:cursos_list' %}" class="btn btn-secondary">Conhecer curso</a>
+                    <p>{{ curso.carga_horaria }} horas · {{ curso.get_turno_display }}</p>
+                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-secondary">Conhecer curso</a>
                 </article>
             {% empty %}
                 <p>Nenhum curso disponível no momento. Volte em breve!</p>

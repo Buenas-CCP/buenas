@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block page_title %}Início | Buenas{% endblock page_title %}
+{% block content %}
+    <section class="container hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Área do aluno</span>
+            <h1>Olá, {{ nome }}</h1>
+            <p>Continue seus estudos de onde parou ou descubra novos cursos.</p>
+            <div class="hero-actions">
+                <a href="{% url 'cursos:cursos_list' %}" class="btn btn-primary">Explorar cursos</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="container dashboard">
+        <div class="section-heading">
+            <p class="eyebrow">Meus cursos</p>
+            <h2>Cursos em andamento</h2>
+        </div>
+        <div class="dashboard-grid">
+            {% for matricula in matriculas %}
+                <article class="card curso-card">
+                    <span class="card-label">{{ matricula.curso.get_modalidade_display }}</span>
+                    <h3>{{ matricula.curso.titulo }}</h3>
+                    <p>Professor: {{ matricula.curso.professor.get_full_name|default:"A definir" }}</p>
+                    <p>Matrícula em {{ matricula.data_matricula|date:"d/m/Y" }}</p>
+                    <a href="{% url 'cursos:curso_detail' matricula.curso.pk %}" class="btn btn-primary">Abrir curso</a>
+                </article>
+            {% empty %}
+                <p>Você ainda não está matriculado em nenhum curso.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if materias %}
+    <section class="container dashboard">
+        <div class="section-heading">
+            <p class="eyebrow">Estude</p>
+            <h2>Minhas matérias</h2>
+        </div>
+        <div class="dashboard-grid">
+            {% for materia in materias %}
+                <article class="card">
+                    <span class="card-label">{{ materia.modulo.curso.titulo }}</span>
+                    <h3>{{ materia.nome }}</h3>
+                    <p>{{ materia.total_aulas }} aula{{ materia.total_aulas|pluralize }}</p>
+                    <a href="{% url 'cursos:materia_aluno' materia.pk %}" class="btn btn-secondary">Ver aulas</a>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if sugestoes %}
+    <section class="container dashboard">
+        <div class="section-heading">
+            <p class="eyebrow">Descubra</p>
+            <h2>Cursos para você</h2>
+        </div>
+        <div class="dashboard-grid">
+            {% for curso in sugestoes %}
+                <article class="card">
+                    <span class="card-label">{{ curso.get_modalidade_display }}</span>
+                    <h3>{{ curso.titulo }}</h3>
+                    <p>{{ curso.descricao|truncatewords:20 }}</p>
+                    <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-secondary">Conhecer curso</a>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+{% endblock content %}

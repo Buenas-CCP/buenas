@@ -15,6 +15,7 @@ media
 !**/migrations/__init__.py
 !autenticacao/migrations/*.py
 !cursos/migrations/*.py
+!core/migrations/*.py
 
 .vscode/
 
