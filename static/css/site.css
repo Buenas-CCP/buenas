@@ -1,0 +1,21 @@
+:root {
+    --bs-body-bg: #f5f7fb;
+    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.hero-panel {
+    color: #fff;
+    background: linear-gradient(120deg, #123b68 0%, #1d4ed8 100%);
+}
+
+.hero-panel .lead {
+    max-width: 48rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.brand-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: #1d4ed8;
+    background-color: #fff;
+}

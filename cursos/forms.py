@@ -1,75 +1,12 @@
 from django import forms
 from django.db.models import Max
 
-from .models import Aula, Curso, Material, Modulo
+from core.forms import BootstrapFormMixin
+
+from .models import Aula, Material
 
 
-class CursoForm(forms.ModelForm):
-    class Meta:
-        model = Curso
-        fields = [
-            "titulo",
-            "descricao",
-            "turno",
-            "modalidade",
-            "carga_horaria",
-        ]
-        labels = {
-            "titulo": "Título",
-            "descricao": "Descrição",
-            "turno": "Turno",
-            "modalidade": "Modalidade",
-            "carga_horaria": "Carga horária",
-        }
-        widgets = {
-            "descricao": forms.Textarea(attrs={"rows": 5}),
-        }
-
-    def clean_carga_horaria(self):
-        carga_horaria = self.cleaned_data["carga_horaria"]
-        if carga_horaria <= 0:
-            raise forms.ValidationError(
-                "A carga horária deve ser maior que zero."
-            )
-        return carga_horaria
-
-
-class ModuloForm(forms.ModelForm):
-    class Meta:
-        model = Modulo
-        fields = ["titulo", "descricao", "ordem"]
-        labels = {
-            "titulo": "Título",
-            "descricao": "Descrição",
-            "ordem": "Ordem",
-        }
-        widgets = {
-            "descricao": forms.Textarea(attrs={"rows": 5}),
-        }
-
-    def __init__(self, *args, curso, **kwargs):
-        super().__init__(*args, **kwargs)
-        sugerir_ordem = not self.instance.pk
-        self.curso = curso
-        self.instance.curso = curso
-
-        if sugerir_ordem and not self.is_bound:
-            ultima = curso.modulos.aggregate(m=Max("ordem"))["m"] or 0
-            self.initial["ordem"] = ultima + 1
-
-    def clean_ordem(self):
-        ordem = self.cleaned_data["ordem"]
-        modulos = Modulo.objects.filter(curso=self.curso, ordem=ordem)
-        if self.instance.pk:
-            modulos = modulos.exclude(pk=self.instance.pk)
-        if modulos.exists():
-            raise forms.ValidationError(
-                "Já existe um módulo com essa ordem neste curso."
-            )
-        return ordem
-
-
-class AulaForm(forms.ModelForm):
+class AulaForm(BootstrapFormMixin, forms.ModelForm):
     """Formulário do professor para criar/editar aulas de uma matéria.
 
     A matéria NÃO é um campo do formulário: a view passa a matéria
@@ -114,7 +51,7 @@ class AulaForm(forms.ModelForm):
         return ordem
 
 
-class MaterialForm(forms.ModelForm):
+class MaterialForm(BootstrapFormMixin, forms.ModelForm):
     """Formulário do professor para anexar um material (arquivo) a uma aula.
 
     Uso na view (lembre de passar request.FILES):

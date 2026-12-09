@@ -3,120 +3,127 @@
 {% block page_title %}{{ curso.titulo }} | Buenas{% endblock page_title %}
 
 {% block content %}
-    <section class="container page-shell">
-        <div class="section-heading">
-            <p class="eyebrow">Oferta</p>
-            <h1>Detalhes do curso</h1>
-        </div>
+    <section class="container py-4 py-lg-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'cursos:cursos_list' %}">Cursos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ curso.titulo }}</li>
+            </ol>
+        </nav>
 
-        <article class="course-details">
-            <span class="badge">{{ curso.get_modalidade_display }}</span>
-            <h2>{{ curso.titulo }}</h2>
-
-            <div class="course-description">
-                <p>{{ curso.descricao }}</p>
-            </div>
-
-            <ul class="course-meta">
-                <li>{{ curso.carga_horaria }} horas de conteúdo</li>
-                <li>{{ curso.get_turno_display }}</li>
-            </ul>
-
-            <div class="course-actions">
-                {% if user.is_authenticated %}
-                    {% if user.papel == "professor" and curso.professor_id == user.pk %}
-                        <a href="{% url 'cursos:curso_editar' curso.pk %}"
-                           class="btn btn-secondary">
-                            Editar curso
-                        </a>
-                        <a href="{% url 'cursos:modulo_criar' curso.pk %}"
-                           class="btn btn-primary">
-                            Adicionar módulo
-                        </a>
-                    {% endif %}
-                    {% if user.papel == "aluno" %}
-                        {% if matriculado %}
-                            <span class="btn btn-secondary">
-                                Matriculado
-                            </span>
-                        {% else %}
-                            <form method="post" action="{% url 'cursos:matricular' curso.id %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-primary">
-                                    Matricular-se
-                                </button>
-                            </form>
-                        {% endif %}
-                    {% endif %}
-                {% else %}
-                    <a href="{% url 'autenticacao:login' %}?next={{ request.path }}"
-                       class="btn btn-primary">
-                        Entrar para matricular-se
-                    </a>
-                {% endif %}
-            </div>
-        </article>
-
-        <div class="course-content">
-            <div class="content-heading">
-                <p class="card-label">Conteúdo</p>
-                <h3>Módulos do curso</h3>
-            </div>
-
-            {% for modulo in curso.modulos.all %}
-                <details class="course-module">
-                    <summary class="module-summary">
-                        <div class="module-heading">
-                            <span class="module-number">
-                                Módulo {{ modulo.ordem }}
-                            </span>
-                            <h4>{{ modulo.titulo }}</h4>
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8">
+                <article class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4 p-md-5">
+                        <span class="badge bg-primary-subtle text-primary-emphasis mb-3">
+                            {{ curso.get_modalidade_display }}
+                        </span>
+                        <h1 class="display-6 fw-bold">{{ curso.titulo }}</h1>
+                        <p class="lead text-body-secondary">{{ curso.descricao }}</p>
+                        <div class="d-flex flex-wrap gap-3 small text-body-secondary">
+                            <span>{{ curso.carga_horaria }} horas de conteúdo</span>
+                            <span>{{ curso.get_turno_display }}</span>
                         </div>
-                    </summary>
-
-                    {% if user.is_authenticated and user.papel == "professor" and curso.professor_id == user.pk %}
-                        <a href="{% url 'cursos:modulo_editar' curso.pk modulo.pk %}"
-                           class="btn btn-secondary">
-                            Editar módulo
-                        </a>
-                    {% endif %}
-
-                    <div class="module-body">
-                        {% if modulo.descricao %}
-                            <p class="module-description">
-                                {{ modulo.descricao }}
-                            </p>
-                        {% endif %}
-
-                        {% for materia in modulo.materias.all %}
-                            <article class="course-card">
-                                <h5>{{ materia.nome }}</h5>
-                                {% if materia.descricao %}
-                                    <p>{{ materia.descricao }}</p>
-                                {% endif %}
-                                <p>
-                                    Professor:
-                                    {% if materia.professor %}
-                                        {{ materia.professor.get_full_name|default:materia.professor.username }}
-                                    {% else %}
-                                        A definir
-                                    {% endif %}
-                                </p>
-                                <a class="btn btn-primary"
-                                   href="{% url 'cursos:materia_aluno' materia.pk %}">
-                                    Ver matéria
-                                </a>
-                            </article>
-                        {% empty %}
-                            <p class="module-empty">
-                                Nenhuma matéria cadastrada neste módulo.
-                            </p>
-                        {% endfor %}
                     </div>
-                </details>
-            {% empty %}
-                <p class="course-empty">Este curso ainda não possui módulos cadastrados.</p>
-            {% endfor %}
+                </article>
+
+                <section aria-labelledby="course-content-heading">
+                    <h2 class="h4 fw-bold mb-3" id="course-content-heading">Conteúdo do curso</h2>
+                    <div class="accordion" id="course-modules-{{ curso.pk }}">
+                    {% for modulo in curso.modulos.all %}
+                            <div class="accordion-item border-0 shadow-sm rounded-3 overflow-hidden mb-3">
+                                <h3 class="accordion-header" id="module-heading-{{ modulo.pk }}">
+                                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#module-content-{{ modulo.pk }}"
+                                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                                        aria-controls="module-content-{{ modulo.pk }}">
+                                        <span class="me-3 badge text-bg-primary">{{ modulo.ordem }}</span>
+                                        <span class="fw-semibold">{{ modulo.titulo }}</span>
+                                    </button>
+                                </h3>
+                                <div id="module-content-{{ modulo.pk }}"
+                                    class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                                    aria-labelledby="module-heading-{{ modulo.pk }}"
+                                    data-bs-parent="#course-modules-{{ curso.pk }}">
+                                    <div class="accordion-body">
+                                        {% if modulo.descricao %}
+                                            <p class="text-body-secondary">{{ modulo.descricao }}</p>
+                                        {% endif %}
+                                        <div class="list-group list-group-flush">
+                                            {% for materia in modulo.materias.all %}
+                                                <div class="list-group-item px-0 py-3">
+                                                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+                                                        <div>
+                                                            <h4 class="h6 fw-bold mb-1">{{ materia.nome }}</h4>
+                                                            {% if materia.descricao %}
+                                                                <p class="small text-body-secondary mb-1">{{ materia.descricao }}</p>
+                                                            {% endif %}
+                                                            <span class="small text-body-secondary">
+                                                                Professor:
+                                                                {% if materia.professor %}
+                                                                    {{ materia.professor.get_full_name|default:materia.professor.username }}
+                                                                {% else %}
+                                                                    A definir
+                                                                {% endif %}
+                                                            </span>
+                                                        </div>
+                                                        <a class="btn btn-sm btn-outline-primary align-self-sm-center"
+                                                            href="{% url 'cursos:materia_aluno' materia.pk %}">
+                                                            Ver matéria
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% empty %}
+                                                <p class="text-body-secondary mb-0">
+                                                    Nenhuma matéria cadastrada neste módulo.
+                                                </p>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                    {% empty %}
+                        <div class="alert alert-info mb-0">Este curso ainda não possui módulos cadastrados.</div>
+                    {% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <aside class="col-12 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold">Comece a aprender</h2>
+                        <p class="text-body-secondary">
+                            Acesse o conteúdo e acompanhe as aulas deste curso.
+                        </p>
+                        {% if user.is_authenticated %}
+                            {% if user.papel == "aluno" %}
+                                {% if matriculado %}
+                                    <div class="alert alert-success mb-0" role="status">
+                                        Matriculado neste curso.
+                                    </div>
+                                {% else %}
+                                    <form method="post" action="{% url 'cursos:matricular' curso.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Matricular-se
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <div class="alert alert-info mb-0">Entre como aluno para se matricular.</div>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'autenticacao:login' %}?next={{ request.path }}"
+                                class="btn btn-primary w-100">
+                                Entrar para matricular-se
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </aside>
         </div>
     </section>
 {% endblock content %}

@@ -3,51 +3,46 @@
 {% block page_title %}Cursos | Buenas{% endblock page_title %}
 
 {% block content %}
-    <section class="container page-shell">
-        <div class="section-heading">
-            <p class="eyebrow">Oferta</p>
-            <h1>Nossos cursos</h1>
-        </div>
-
-        {% if eh_professor %}
-            <div class="section-actions">
-                <a class="btn btn-primary" href="{% url 'cursos:curso_criar' %}">
-                    Novo curso
-                </a>
+    <section class="container py-4 py-lg-5">
+        <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+            <div>
+                <p class="text-uppercase text-primary fw-semibold small mb-1">Catálogo</p>
+                <h1 class="display-6 fw-bold mb-2">Encontre seu próximo curso</h1>
+                <p class="text-body-secondary mb-0">Explore opções de aprendizagem para avançar no seu ritmo.</p>
             </div>
-        {% endif %}
+            {% if eh_professor %}
+                <a class="btn btn-outline-primary" href="{% url 'cursos:minhas_materias' %}">
+                    Gerenciar minhas matérias
+                </a>
+            {% endif %}
+        </header>
 
-        <div class="courses-grid">
+        <div class="row g-4">
             {% for curso in cursos %}
-                <article class="course-card">
-                    <span class="badge">
-                        {{ curso.get_modalidade_display }}
-                    </span>
-
-                    <h3>{{ curso.titulo }}</h3>
-                    <p>{{ curso.descricao }}</p>
-
-                    <ul>
-                        <li>
-                            {{ curso.carga_horaria }} horas de conteúdo
-                        </li>
-                        <li>{{ curso.get_turno_display }}</li>
-                        <li>{{ curso.get_modalidade_display }}</li>
-                    </ul>
-
-                    <a href="{% url 'cursos:curso_detail' curso.pk %}"
-                       class="btn btn-primary">
-                        Ver Detalhes
-                    </a>
-                    {% if eh_professor and curso.professor_id == user.pk %}
-                        <a href="{% url 'cursos:curso_editar' curso.pk %}"
-                           class="btn btn-secondary">
-                            Editar curso
-                        </a>
-                    {% endif %}
-                </article>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="card h-100 border-0 shadow-sm">
+                        <div class="card-body d-flex flex-column p-4">
+                            <span class="badge bg-primary-subtle text-primary-emphasis align-self-start mb-3">
+                                {{ curso.get_modalidade_display }}
+                            </span>
+                            <h2 class="h5 card-title fw-bold">{{ curso.titulo }}</h2>
+                            <p class="card-text text-body-secondary flex-grow-1">
+                                {{ curso.descricao|truncatewords:24 }}
+                            </p>
+                            <ul class="list-unstyled small text-body-secondary mb-4">
+                                <li class="mb-1">{{ curso.carga_horaria }} horas de conteúdo</li>
+                                <li class="mb-1">{{ curso.get_turno_display }}</li>
+                            </ul>
+                            <a href="{% url 'cursos:curso_detail' curso.pk %}" class="btn btn-primary">
+                                Ver detalhes
+                            </a>
+                        </div>
+                    </article>
+                </div>
             {% empty %}
-                <p>Nenhum curso disponível.</p>
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">Nenhum curso disponível no momento.</div>
+                </div>
             {% endfor %}
         </div>
     </section>

@@ -26,6 +26,7 @@ class Usuario(AbstractUser):
         max_length=50,
         unique=True
     )
+    REQUIRED_FIELDS = ["email", "matricula_institucional"]
 
     data_nascimento = models.DateField(
         _("Data de nascimento"),
@@ -131,3 +132,4 @@ class Aluno(models.Model):
 
     def __str__(self):
         return self.usuario.get_full_name()
+

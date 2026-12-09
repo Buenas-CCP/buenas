@@ -1,26 +1,24 @@
 from django import forms
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+
+from core.forms import BootstrapFormMixin
 
 from .models import Usuario, gerar_matricula_institucional
 
 
-class PerfilForm(forms.ModelForm):
+class PerfilForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Usuario
         fields = ('first_name', 'last_name', 'email')
 
 
-class CadastroForm(forms.ModelForm):
+class CadastroForm(BootstrapFormMixin, forms.ModelForm):
     nome = forms.CharField(
         label="Nome",
         max_length=150,
         widget=forms.TextInput(attrs={"autocomplete": "name"}),
-    )
-    email = forms.EmailField(
-        label="E-mail",
-        required=True,
-        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
     )
     senha = forms.CharField(
         label="Senha",
@@ -47,6 +45,8 @@ class CadastroForm(forms.ModelForm):
         }
         widgets = {
             "username": forms.TextInput(attrs={"autocomplete": "username"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+            "papel": forms.RadioSelect,
         }
 
     def __init__(self, *args, **kwargs):
@@ -57,9 +57,7 @@ class CadastroForm(forms.ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        if Usuario.objects.filter(email__iexact=email).exclude(
-            pk=self.instance.pk
-        ).exists():
+        if Usuario.objects.filter(email__iexact=email).exists():
             raise ValidationError("Este e-mail já está cadastrado.")
         return email
 
@@ -99,3 +97,7 @@ class CadastroForm(forms.ModelForm):
             usuario.save()
             self.save_m2m()
         return usuario
+
+
+class BootstrapPasswordChangeForm(BootstrapFormMixin, PasswordChangeForm):
+    pass

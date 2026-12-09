@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.shortcuts import redirect, render
@@ -11,19 +10,21 @@ from django.views.generic import UpdateView
 
 from cursos.models import Curso
 
-from .forms import CadastroForm, PerfilForm
+from .forms import BootstrapPasswordChangeForm, CadastroForm, PerfilForm
 from .models import Usuario
 
 
 def login_view(request):
     next_url = request.POST.get("next") or request.GET.get("next", "")
+    login_error = None
 
     if request.method == "POST":
         identificador = request.POST.get("identificador")
         senha = request.POST.get("senha")
         usuario = authenticate(
             request,
-            **{"matricula": identificador, "password": senha},
+            usuario,
+            backend="autenticacao.backends.MatriculaBackend",
         )
 
         if usuario is not None:
@@ -39,12 +40,12 @@ def login_view(request):
 
             return redirect("autenticacao:painel")
 
-        messages.error(request, "Matrícula ou senha inválidas.")
+        login_error = "Identificador ou senha inválidos."
 
     return render(
         request,
         "autenticacao/login.html",
-        {"next_url": next_url},
+        {"next_url": next_url, "login_error": login_error},
     )
 
 
@@ -62,7 +63,7 @@ def cadastro_view(request):
             "Cadastro realizado! Sua matrícula institucional é "
             f"{usuario.matricula_institucional}.",
         )
-        return redirect("autenticacao:painel")
+        return redirect("core:home")
 
     return render(request, "autenticacao/cadastro.html", {"form": form})
 
@@ -77,8 +78,10 @@ def logout_view(request):
 def painel(request):
     eh_professor = request.user.papel == Usuario.Papel.PROFESSOR
     if eh_professor:
-        cursos = Curso.objects.filter(professor=request.user)
-        descricao_cursos = "cursos sob sua responsabilidade."
+        cursos = Curso.objects.filter(
+            modulos__materias__professor=request.user
+        ).distinct()
+        descricao_cursos = "cursos com matérias atribuídas."
     else:
         cursos = Curso.objects.filter(matriculas__aluno=request.user)
         descricao_cursos = "cursos com matrícula ativa."
@@ -128,7 +131,7 @@ class PerfilUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class AlterarSenhaView(LoginRequiredMixin, PasswordChangeView):
-    form_class = PasswordChangeForm
+    form_class = BootstrapPasswordChangeForm
     template_name = "autenticacao/alterar_senha.html"
     success_url = reverse_lazy("autenticacao:perfil")
 

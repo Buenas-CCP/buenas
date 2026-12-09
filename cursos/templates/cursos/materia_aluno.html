@@ -3,35 +3,53 @@
 {% block page_title %}{{ materia.nome }} | Buenas{% endblock page_title %}
 
 {% block content %}
-    <section class="container page-shell">
-        <div class="section-heading">
-            <p class="eyebrow">{{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}</p>
-            <h1>{{ materia.nome }}</h1>
-            {% if materia.descricao %}<p>{{ materia.descricao }}</p>{% endif %}
-            <p>Professor:
+    <section class="container py-4 py-lg-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'cursos:cursos_list' %}">Cursos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ materia.nome }}</li>
+            </ol>
+        </nav>
+        <header class="mb-4">
+            <p class="text-body-secondary mb-1">{{ materia.modulo.titulo }} · {{ materia.modulo.curso.titulo }}</p>
+            <h1 class="display-6 fw-bold mb-2">{{ materia.nome }}</h1>
+            {% if materia.descricao %}<p class="text-body-secondary">{{ materia.descricao }}</p>{% endif %}
+            <p class="small mb-0">
+                <span class="fw-semibold">Professor:</span>
                 {% if materia.professor %}
                     {{ materia.professor.get_full_name|default:materia.professor.username }}
                 {% else %}
                     A definir
                 {% endif %}
             </p>
-        </div>
+        </header>
 
-        <div class="course-content">
+        <div class="row g-3">
             {% for aula in aulas %}
-                <article class="course-card">
-                    <h2>{{ aula.ordem }}. {{ aula.titulo }}</h2>
-                    <div>{{ aula.conteudo|linebreaks }}</div>
-                    <ul class="lesson-list">
-                        {% for material in aula.materiais.all %}
-                            <li><a href="{{ material.arquivo.url }}">{{ material.titulo }}</a></li>
-                        {% empty %}
-                            <li>Nenhum material disponível.</li>
-                        {% endfor %}
-                    </ul>
-                </article>
+                <div class="col-12">
+                    <article class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <span class="badge text-bg-secondary mb-2">Aula {{ aula.ordem }}</span>
+                            <h2 class="h4 fw-bold">{{ aula.titulo }}</h2>
+                            <div class="mb-4">{{ aula.conteudo|linebreaks }}</div>
+                            <h3 class="h6 fw-bold">Materiais da aula</h3>
+                            <div class="list-group list-group-flush">
+                                {% for material in aula.materiais.all %}
+                                    <a class="list-group-item list-group-item-action px-0"
+                                        href="{{ material.arquivo.url }}">
+                                        {{ material.titulo }}
+                                    </a>
+                                {% empty %}
+                                    <p class="text-body-secondary mb-0">Nenhum material disponível.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </article>
+                </div>
             {% empty %}
-                <p class="course-empty">Nenhuma aula disponível nesta matéria.</p>
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">Nenhuma aula disponível nesta matéria.</div>
+                </div>
             {% endfor %}
         </div>
     </section>

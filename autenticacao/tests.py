@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from .models import Usuario
+
 
 class CadastroTests(TestCase):
     def dados_cadastro(self, **overrides):
@@ -9,7 +11,7 @@ class CadastroTests(TestCase):
             "nome": "Nova Pessoa",
             "username": "nova.pessoa",
             "email": "nova.pessoa@example.com",
-            "papel": "aluno",
+            "papel": Usuario.Papel.ALUNO,
             "senha": "SenhaForte#2036",
             "confirmar_senha": "SenhaForte#2036",
         }
@@ -17,15 +19,15 @@ class CadastroTests(TestCase):
         return dados
 
     def test_cadastro_cria_usuario_com_senha_hash_e_autentica(self):
-        response = self.client.post(
+        resposta = self.client.post(
             reverse("autenticacao:cadastro"),
-            self.dados_cadastro(papel="professor"),
+            self.dados_cadastro(papel=Usuario.Papel.PROFESSOR),
         )
 
-        self.assertRedirects(response, reverse("autenticacao:painel"))
+        self.assertRedirects(resposta, reverse("core:home"))
         usuario = get_user_model().objects.get(username="nova.pessoa")
         self.assertEqual(usuario.email, "nova.pessoa@example.com")
-        self.assertEqual(usuario.papel, "professor")
+        self.assertEqual(usuario.papel, Usuario.Papel.PROFESSOR)
         self.assertEqual(usuario.first_name, "Nova")
         self.assertEqual(usuario.last_name, "Pessoa")
         self.assertTrue(usuario.matricula_institucional.startswith("BUE-"))
@@ -40,10 +42,11 @@ class CadastroTests(TestCase):
         get_user_model().objects.create_user(
             username="existente",
             email="existente@example.com",
+            password="SenhaForte#2036",
             matricula_institucional="BUE-EXISTENTE",
         )
 
-        response = self.client.post(
+        resposta = self.client.post(
             reverse("autenticacao:cadastro"),
             self.dados_cadastro(
                 username="existente",
@@ -51,13 +54,13 @@ class CadastroTests(TestCase):
             ),
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Este nome de usuário já está em uso.")
-        self.assertContains(response, "Este e-mail já está cadastrado.")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Este nome de usuário já está em uso.")
+        self.assertContains(resposta, "Este e-mail já está cadastrado.")
         self.assertEqual(get_user_model().objects.count(), 1)
 
     def test_cadastro_rejeita_senhas_diferentes_e_senha_fraca(self):
-        response = self.client.post(
+        resposta = self.client.post(
             reverse("autenticacao:cadastro"),
             self.dados_cadastro(
                 senha="123",
@@ -65,11 +68,21 @@ class CadastroTests(TestCase):
             ),
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "As senhas não coincidem.")
-        form = response.context["form"]
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "As senhas não coincidem.")
+        form = resposta.context["form"]
         self.assertIn("senha", form.errors)
         self.assertIn("confirmar_senha", form.errors)
         self.assertFalse(
             get_user_model().objects.filter(username="nova.pessoa").exists()
         )
+
+    def test_senha_incorreta_exibe_erro_no_formulario(self):
+        resposta = self.client.post(
+            reverse("autenticacao:login"),
+            {"identificador": "inexistente", "senha": "senha-errada"},
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Identificador ou senha inválidos.")
+        self.assertNotContains(resposta, "Notificações")

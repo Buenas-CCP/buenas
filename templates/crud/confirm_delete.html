@@ -3,20 +3,30 @@
 {% block page_title %}{{ titulo }} | Buenas{% endblock page_title %}
 
 {% block content %}
-    <section class="container page-shell">
-        <div class="section-heading">
-            <p class="eyebrow">{{ titulo_sessao }}</p>
-            <h1>{{ titulo }}</h1>
-            <p>{{ descricao }}</p>
-        </div>
-
-        <div class="form-card">
-            <p>Tem certeza de que deseja excluir <strong>{{ object }}</strong>?</p>
-            <form method="post" class="form-actions">
-                {% csrf_token %}
-                <button class="button button-danger-ghost" type="submit">Excluir</button>
-                <a class="button" href="{{ url_voltar }}">Cancelar</a>
-            </form>
+    <section class="container py-4 py-lg-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_voltar }}">Voltar</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+            </ol>
+        </nav>
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <span class="badge text-bg-danger mb-3">Atenção</span>
+                        <h1 class="h2 fw-bold">{{ titulo }}</h1>
+                        <p class="text-body-secondary">{{ descricao }}</p>
+                        <p>Tem certeza de que deseja excluir <strong>{{ object }}</strong>?</p>
+                        <p class="small text-body-secondary">Esta ação não pode ser desfeita.</p>
+                        <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+                            {% csrf_token %}
+                            <button class="btn btn-danger" type="submit">Sim, excluir</button>
+                            <a class="btn btn-outline-secondary" href="{{ url_voltar }}">Cancelar</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 {% endblock content %}
