@@ -16,17 +16,18 @@ from autenticacao.mixins import (
     AlunoRequiredMixin,
     ProfessorDaAulaMixin,
     ProfessorDaMateriaMixin,
+    ProfessorDonoDoCursoMixin,
     ProfessorDoMaterialMixin,
     ProfessorRequiredMixin,
 )
 from core.models import Matricula
 
-from .forms import AulaForm, MaterialForm
+from .forms import AulaForm, CursoForm, MaterialForm
 from .models import Curso, Materia
 
 
 # ---------------------------------------------------------------------------
-# Públicas: catálogo de cursos (cadastro de curso/módulo/matéria é no admin)
+# Públicas: catálogo de cursos
 # ---------------------------------------------------------------------------
 class ListCursosView(ListView):
     model = Curso
@@ -57,6 +58,49 @@ class DetailCursosView(DetailView):
             and Matricula.objects.filter(aluno=user, curso=self.object).exists()
         )
         return context
+
+
+class CursoFormPageMixin:
+    titulo = ""
+    descricao_form = ""
+
+    def form_valid(self, form):
+        form.instance.professor = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("cursos:curso_detail", args=[self.object.pk])
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        curso = getattr(self, "curso", None)
+        contexto.update(
+            titulo=self.titulo,
+            titulo_sessao=curso.titulo if curso else "Novo curso",
+            descricao=self.descricao_form,
+            url_voltar=reverse("cursos:cursos_list"),
+        )
+        return contexto
+
+
+class CursoCreateView(ProfessorRequiredMixin, CursoFormPageMixin, CreateView):
+    model = Curso
+    form_class = CursoForm
+    template_name = "crud/form.html"
+    titulo = "Novo curso"
+    descricao_form = "Preencha os dados para cadastrar o curso."
+
+
+class CursoUpdateView(ProfessorDonoDoCursoMixin, CursoFormPageMixin, UpdateView):
+    model = Curso
+    form_class = CursoForm
+    template_name = "crud/form.html"
+    pk_url_kwarg = "curso_pk"
+    titulo = "Editar curso"
+    descricao_form = "Atualize os dados do curso."
+
+    def get_object(self, queryset=None):
+        return self.curso
 
 
 class MateriaAlunoView(AlunoRequiredMixin, DetailView):

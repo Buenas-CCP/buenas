@@ -1,7 +1,37 @@
 from django import forms
 from django.db.models import Max
 
-from .models import Aula, Material
+from .models import Aula, Curso, Material
+
+
+class CursoForm(forms.ModelForm):
+    class Meta:
+        model = Curso
+        fields = [
+            "titulo",
+            "descricao",
+            "turno",
+            "modalidade",
+            "carga_horaria",
+        ]
+        labels = {
+            "titulo": "Título",
+            "descricao": "Descrição",
+            "turno": "Turno",
+            "modalidade": "Modalidade",
+            "carga_horaria": "Carga horária",
+        }
+        widgets = {
+            "descricao": forms.Textarea(attrs={"rows": 5}),
+        }
+
+    def clean_carga_horaria(self):
+        carga_horaria = self.cleaned_data["carga_horaria"]
+        if carga_horaria <= 0:
+            raise forms.ValidationError(
+                "A carga horária deve ser maior que zero."
+            )
+        return carga_horaria
 
 
 class AulaForm(forms.ModelForm):

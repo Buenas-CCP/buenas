@@ -63,10 +63,8 @@ def logout_view(request):
 def painel(request):
     eh_professor = request.user.papel == Usuario.Papel.PROFESSOR
     if eh_professor:
-        cursos = Curso.objects.filter(
-            modulos__materias__professor=request.user
-        ).distinct()
-        descricao_cursos = "cursos com matérias atribuídas."
+        cursos = Curso.objects.filter(professor=request.user)
+        descricao_cursos = "cursos sob sua responsabilidade."
     else:
         cursos = Curso.objects.filter(matriculas__aluno=request.user)
         descricao_cursos = "cursos com matrícula ativa."
