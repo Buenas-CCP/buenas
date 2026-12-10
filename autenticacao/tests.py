@@ -86,3 +86,32 @@ class CadastroTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Identificador ou senha inválidos.")
         self.assertNotContains(resposta, "Notificações")
+
+    def test_login_com_matricula_institucional_autentica_usuario(self):
+        usuario = get_user_model().objects.create_user(
+            username="aluna",
+            email="aluna@example.com",
+            password="SenhaForte#2036",
+            matricula_institucional="BUE-ALUNA-001",
+        )
+
+        for identificador in (
+            usuario.matricula_institucional,
+            usuario.username,
+            usuario.email,
+        ):
+            with self.subTest(identificador=identificador):
+                resposta = self.client.post(
+                    reverse("autenticacao:login"),
+                    {
+                        "identificador": identificador,
+                        "senha": "SenhaForte#2036",
+                    },
+                )
+
+                self.assertRedirects(resposta, reverse("autenticacao:painel"))
+                self.assertEqual(
+                    int(self.client.session["_auth_user_id"]),
+                    usuario.pk,
+                )
+                self.client.logout()

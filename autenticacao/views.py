@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -23,7 +24,8 @@ def login_view(request):
         senha = request.POST.get("senha")
         usuario = authenticate(
             request,
-            usuario,
+            matricula=identificador,
+            password=senha,
             backend="autenticacao.backends.MatriculaBackend",
         )
 
@@ -79,9 +81,12 @@ def painel(request):
     eh_professor = request.user.papel == Usuario.Papel.PROFESSOR
     if eh_professor:
         cursos = Curso.objects.filter(
-            modulos__materias__professor=request.user
+            Q(professor=request.user)
+            | Q(modulos__materias__professor=request.user)
         ).distinct()
-        descricao_cursos = "cursos com matérias atribuídas."
+        descricao_cursos = (
+            "cursos sob sua responsabilidade ou com matérias atribuídas."
+        )
     else:
         cursos = Curso.objects.filter(matriculas__aluno=request.user)
         descricao_cursos = "cursos com matrícula ativa."
