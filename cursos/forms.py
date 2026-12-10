@@ -3,7 +3,51 @@ from django.db.models import Max
 
 from core.forms import BootstrapFormMixin
 
-from .models import Aula, Material
+from .models import Aula, Curso, Material, Modulo
+
+
+class CursoForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Curso
+        fields = ["titulo", "descricao", "turno", "modalidade", "carga_horaria"]
+        widgets = {
+            "titulo": forms.TextInput(attrs={"placeholder": "Título do curso"}),
+            "descricao": forms.Textarea(attrs={"rows": 6}),
+        }
+
+    def clean_carga_horaria(self):
+        carga_horaria = self.cleaned_data["carga_horaria"]
+        if carga_horaria <= 0:
+            raise forms.ValidationError(
+                "A carga horária deve ser maior que zero."
+            )
+        return carga_horaria
+
+
+class ModuloForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Modulo
+        fields = ["titulo", "descricao", "ordem"]
+        widgets = {
+            "titulo": forms.TextInput(attrs={"placeholder": "Título do módulo"}),
+            "descricao": forms.Textarea(attrs={"rows": 6}),
+        }
+
+    def __init__(self, *args, curso, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.curso = curso
+        self.instance.curso = curso
+
+    def clean_ordem(self):
+        ordem = self.cleaned_data["ordem"]
+        modulos = Modulo.objects.filter(curso=self.curso, ordem=ordem)
+        if self.instance.pk:
+            modulos = modulos.exclude(pk=self.instance.pk)
+        if modulos.exists():
+            raise forms.ValidationError(
+                "Já existe um módulo com essa ordem neste curso."
+            )
+        return ordem
 
 
 class AulaForm(BootstrapFormMixin, forms.ModelForm):

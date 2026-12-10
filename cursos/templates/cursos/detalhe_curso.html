@@ -69,10 +69,33 @@
                                                                 {% endif %}
                                                             </span>
                                                         </div>
-                                                        <a class="btn btn-sm btn-outline-primary align-self-sm-center"
-                                                            href="{% url 'cursos:materia_aluno' materia.pk %}">
-                                                            Ver matéria
-                                                        </a>
+                                                        {% if user.is_authenticated %}
+                                                            {% if user.papel == "professor" %}
+                                                                {% if materia.professor_id == user.pk %}
+                                                                    <a class="btn btn-sm btn-outline-primary align-self-sm-center"
+                                                                        href="{% url 'cursos:materia_detalhe' materia.pk %}">
+                                                                        Gerenciar matéria
+                                                                    </a>
+                                                                {% else %}
+                                                                    <span class="small text-body-secondary align-self-sm-center">
+                                                                        Esta matéria não está atribuída a você.
+                                                                    </span>
+                                                                {% endif %}
+                                                            {% elif matriculado %}
+                                                                <a class="btn btn-sm btn-outline-primary align-self-sm-center"
+                                                                    href="{% url 'cursos:materia_aluno' materia.pk %}">
+                                                                    Ver matéria
+                                                                </a>
+                                                            {% else %}
+                                                                <span class="small text-body-secondary align-self-sm-center">
+                                                                    Matricule-se no curso para acessar esta matéria.
+                                                                </span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="small text-body-secondary align-self-sm-center">
+                                                                Entre e matricule-se no curso para acessar esta matéria.
+                                                            </span>
+                                                        {% endif %}
                                                     </div>
                                                 </div>
                                             {% empty %}
