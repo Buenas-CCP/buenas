@@ -337,6 +337,37 @@ class ProtecaoAreasCursosTests(TestCase):
             "Este curso ainda não possui módulos cadastrados.",
         )
 
+    def test_detalhe_do_curso_direciona_professor_para_sua_materia(self):
+        self.client.force_login(self.professor)
+
+        resposta = self.client.get(
+            reverse("cursos:curso_detail", args=[self.curso.pk])
+        )
+
+        self.assertContains(
+            resposta,
+            reverse("cursos:materia_detalhe", args=[self.materia.pk]),
+        )
+        self.assertNotContains(
+            resposta,
+            reverse("cursos:materia_aluno", args=[self.materia.pk]),
+        )
+
+    def test_detalhe_do_curso_so_libera_materia_a_aluno_matriculado(self):
+        self.client.force_login(self.aluno)
+        url_curso = reverse("cursos:curso_detail", args=[self.curso.pk])
+        url_materia = reverse("cursos:materia_aluno", args=[self.materia.pk])
+
+        resposta = self.client.get(url_curso)
+
+        self.assertContains(resposta, "Matricule-se no curso para acessar esta matéria.")
+        self.assertNotContains(resposta, url_materia)
+
+        Matricula.objects.create(aluno=self.aluno, curso=self.curso)
+        resposta = self.client.get(url_curso)
+
+        self.assertContains(resposta, url_materia)
+
     def test_mixin_de_curso_redireciona_anonimo_com_next(self):
         url = f"/cursos/{self.curso.pk}/editar/"
         request = RequestFactory().get(url)
